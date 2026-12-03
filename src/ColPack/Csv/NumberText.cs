@@ -182,7 +182,10 @@ namespace ColPack.Csv
             }
 
             // Otherwise the shortest round-trip digits of the runtime, written without an exponent.
-            written = position + WritePlainDigits(value, destination.Slice(position));
+            int length = WritePlainDigits(value, destination.Slice(position));
+            if (length < 0)
+                return false;
+            written = position + length;
             return true;
         }
 
@@ -266,7 +269,8 @@ namespace ColPack.Csv
             return position;
         }
 
-        // Writes the shortest round-trip digits of a positive finite double without an exponent.
+        // Writes the shortest round-trip digits of a positive finite double without an exponent; -1 when no text of at most
+        // 17 digits reads back as the value (.NET Framework's parsing is not correctly rounded: the caller then has no plain text).
         private static int WritePlainDigits(double value, Span<byte> destination)
         {
             // The fewest significant digits (1..17) that read back as the value; 17 always do.
@@ -276,7 +280,7 @@ namespace ColPack.Csv
             for (int precision = 1; precision <= 17; precision++)
             {
                 string candidate = value.ToString("E" + (precision - 1), CultureInfo.InvariantCulture);
-                if (double.Parse(candidate, NumberStyles.Float, CultureInfo.InvariantCulture) == value)
+                if (double.TryParse(candidate, NumberStyles.Float, CultureInfo.InvariantCulture, out double back) && back == value)
                 {
                     int e = candidate.IndexOf('E');
                     best = candidate.Substring(0, e).Replace(".", "");
@@ -286,7 +290,7 @@ namespace ColPack.Csv
             }
 
             if (best is null)
-                throw new InvalidOperationException("17 significant digits did not read back as the double.");
+                return -1;
 
             best = best.TrimEnd('0');
             if (best.Length == 0)

@@ -1,0 +1,74 @@
+# ColPack
+
+Lossless column compression of tables: time series, quotes, any matrix of time, int64, double and string columns,
+nulls allowed. A `.colpack` file stores rows in batches, every column of a batch compressed on its own with the coder
+that suits it (deltas of times, decimal mantissas of prices, dictionaries and templates of strings), then zstd.
+
+- **CSV in, the same CSV out, byte for byte**: `colpack pack` infers the columns' types and text forms, checks every
+  row while packing, and `colpack unpack` writes the file back exactly.
+- **Read what you need**: a time range reads only the batches that hold it; selected columns are the only ones
+  decompressed.
+- **A library and a tool**: `ColPack` for .NET (netstandard2.0, net8.0) and the `colpack` command line tool (a native
+  executable, no runtime needed).
+
+Measured on 234.7 million EURCHF ticks (CSV `date_time;bid_price;bid_volume;ask_price;ask_volume`, milliseconds):
+see [docs/format.md](docs/format.md#batch-format-2).
+
+## The tool
+
+```
+colpack pack    <in.csv|in.csv.zst|-> [-o out.colpack] [--delimiter C] [--no-header] [--rows-per-batch N] [--meta key=value]...
+colpack unpack  <in.colpack|-> [-o out.csv]
+colpack cat     <in.colpack> [--from T] [--to T] [--columns a,b] [--format csv|tsv] [--no-header]
+colpack head    <in.colpack> [-n 20]
+colpack info    <in.colpack> [--json]
+colpack verify  <in.colpack> [--against in.csv|in.csv.zst]
+colpack convert <folder> [--from-zst] [--delete-source] [--rows-per-batch N]
+```
+
+`-` is stdin or stdout. Files are written whole or not at all. Exit codes: 0 success, 1 a data error (a damaged
+file, a mismatch, a CSV that cannot round-trip), 2 bad arguments.
+
+From R:
+
+```r
+library(data.table)
+ticks <- fread(cmd = 'colpack cat "EURCHF ticks 2022-01.colpack" --from 2022-01-10 --to 2022-01-14')
+```
+
+## The library
+
+```csharp
+using ColPack;
+using ColPack.Csv;
+
+// CSV to ColPack
+using (var output = File.Create("ticks.colpack"))
+    CsvPacker.Pack(() => File.OpenRead("ticks.csv"), output, new CsvPackOptions());
+
+// Batches of typed columns
+using var reader = ColPackReader.Open("ticks.colpack");
+foreach (int i in reader.BatchesBetween(from, to))
+{
+    var batch = reader.ReadBatch(i);
+    long[] time = batch.Columns[0].Int64Values;
+    double[] bid = batch.Columns[1].DoubleValues;
+}
+```
+
+## Format
+
+[docs/format.md](docs/format.md). The batch codec comes from
+[Hierarchical Sensor Monitoring](https://github.com/SoftFx/Hierarchical-Sensor-Monitoring) (its table batches and
+sealed-history column coders); format 1 batches are byte for byte HSM's.
+
+## Building
+
+```
+dotnet test tests/ColPack.Tests
+dotnet publish src/ColPack.Cli -c Release -r win-x64
+```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
