@@ -19,7 +19,7 @@ times in milliseconds), every month unpacked byte for byte equal to its CSV:
 | Size | 12.9 GB | 1,029 MB (4.38 B/tick) | **501 MB (2.13 B/tick)** |
 | Pack | | | 0.75 M ticks/s, 41 MB/s of CSV |
 | A month to CSV (3.2 M ticks) | | 0.11 s (`zstd -dc`) | 0.16 s (`colpack cat`) |
-| One day of a month | | the whole month | 0.03 s + start |
+| One day of a month (`--from`, `--to`) | | the whole month | 0.1 s, start of the process included |
 
 Per month from 1.69 to 2.99 bytes per tick. Native executable, Windows 11, 24 threads. See
 [docs/format.md](docs/format.md#batch-format-2) for the batch size.
