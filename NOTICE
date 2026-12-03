@@ -1,0 +1,5 @@
+ColPack
+Copyright 2026 Andrei Pazniak
+
+The column coders (integer, double, string, presence) and the batch format 1 were first written by the
+same author for the HSM (Hierarchical Sensor Monitoring) project and are carried over here.
