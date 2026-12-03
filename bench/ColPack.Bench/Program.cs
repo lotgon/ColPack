@@ -11,8 +11,7 @@ using ZstdSharp;
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-var all = Load(args[1]);
-long n = all.Columns[0].Length;
+var all = args[0] == "format" ? null : Load(args[1]);
 
 switch (args[0])
 {
@@ -21,6 +20,9 @@ switch (args[0])
         break;
     case "entropy":
         Entropy(all);
+        break;
+    case "format":
+        Format(args[1]);
         break;
     case "batches":
         foreach (var size in args.Skip(2).Select(int.Parse))
@@ -191,4 +193,36 @@ static void Entropy(TableBatch all)
     var bv = all.Columns[2].Int64Values; var av = all.Columns[4].Int64Values;
     Console.WriteLine($"bid volume H0 {H(bv):F3}; ask volume H0 {H(av):F3}; repeats of previous: bid {bv.Where((v, i) => i > 0 && v == bv[i - 1]).Count() / (double)n:P1}, ask {av.Where((v, i) => i > 0 && v == av[i - 1]).Count() / (double)n:P1}");
     Console.WriteLine($"bid volume given previous: {H(bv.Select((v, i) => (i == 0 ? 0 : bv[i - 1]) * 1_000_000_007L + v)) - H(bv):F3}");
+}
+
+// Single-thread cost of decoding and of writing each column as text, per row.
+static void Format(string path)
+{
+    using var reader = ColPack.ColPackReader.Open(path);
+    var bytes = Enumerable.Range(0, reader.Batches.Count).Select(reader.ReadBatchBytes).ToList();
+    long rows = reader.RowCount;
+    var csv = reader.Schema.Columns.Select(c => ColPack.Csv.CsvColumn.FromSpec(c, (byte)';')).ToArray();
+    for (int round = 0; round < 2; round++)
+    {
+        var watch = Stopwatch.StartNew();
+        var batches = bytes.Select((b, i) => reader.Decode(i, b)).ToList();
+        double decode = watch.Elapsed.TotalSeconds;
+        var line = new List<string> { $"decode {decode * 1e9 / rows:F1}" };
+        var buffer = new byte[1 << 20];
+        for (int c = 0; c < csv.Length; c++)
+        {
+            watch.Restart();
+            foreach (var batch in batches)
+            {
+                int position = 0;
+                for (int r = 0; r < batch.RowCount; r++)
+                {
+                    if (position > buffer.Length - 1024) position = 0;
+                    csv[c].TryFormat(batch.Columns[c], r, ref buffer, ref position);
+                }
+            }
+            line.Add($"{csv[c].Name} {watch.Elapsed.TotalSeconds * 1e9 / rows:F1}");
+        }
+        Console.WriteLine("ns per row, one thread: " + string.Join(", ", line));
+    }
 }

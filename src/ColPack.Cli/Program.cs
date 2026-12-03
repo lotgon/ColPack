@@ -14,7 +14,7 @@ using ZstdSharp;
 
 namespace ColPack.Cli
 {
-    internal static class Program
+    internal static partial class Program
     {
         private const int ExitOk = 0, ExitData = 1, ExitUsage = 2;
 
@@ -30,6 +30,7 @@ namespace ColPack.Cli
               colpack info    <in.colpack> [--json]
               colpack verify  <in.colpack> [--against in.csv|in.csv.zst]
               colpack convert <folder> [--from-zst] [--delete-source] [--rows-per-batch N]
+              colpack shell   install | uninstall                  Windows: open .colpack files from Explorer (this user)
 
             Files are written whole or not at all (a temporary file renamed at the end). '-' is stdin or stdout.
             T is a time ('2022-01-15', '2022-01-15 12:30', '2022-01-15T12:30:00.250Z', UTC) or, for an int64
@@ -79,6 +80,7 @@ namespace ColPack.Cli
                     "info" => Info(a),
                     "verify" => Verify(a),
                     "convert" => Convert(a),
+                    "shell" => Shell(a),
                     _ => throw new UsageException($"unknown command '{args[0]}' (colpack --help)"),
                 };
             }

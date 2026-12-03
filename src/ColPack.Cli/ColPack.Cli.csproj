@@ -22,9 +22,13 @@
     <ProjectReference Include="..\ColPack\ColPack.csproj" />
   </ItemGroup>
 
-  <Target Name="RenameToColpack" AfterTargets="Publish">
-    <Copy SourceFiles="$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)" DestinationFiles="$(PublishDir)colpack$(_NativeExecutableExtension)" Condition="Exists('$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)')" />
-    <Delete Files="$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)" Condition="Exists('$(PublishDir)colpack$(_NativeExecutableExtension)')" />
+  <!-- After the native compiler's own copies into the publish folder (both run after Publish). -->
+  <Target Name="RenameToColpack" AfterTargets="CopyNativeBinary">
+    <Move SourceFiles="$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)" DestinationFiles="$(PublishDir)colpack$(_NativeExecutableExtension)" Condition="Exists('$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)')" />
+  </Target>
+
+  <Target Name="DropPublishedSymbols" AfterTargets="_CopyAotSymbols">
+    <Delete Files="$(PublishDir)ColPack.Tool.pdb;$(PublishDir)ColPack.Tool.dbg;$(PublishDir)ColPack.pdb;$(PublishDir)ColPack.xml" />
   </Target>
 
 </Project>

@@ -154,6 +154,18 @@ namespace ColPack.Csv
         /// <summary>The plain text of a double (see the class); false for NaN and infinities.</summary>
         public static bool TryFormatPlain(double value, Span<byte> destination, out int written)
         {
+            int hint = -1;
+            return TryFormatPlain(value, destination, out written, ref hint);
+        }
+
+        /// <summary>
+        /// <see cref="TryFormatPlain(double, Span{byte}, out int)"/>, trying <paramref name="hint"/> fraction digits first and
+        /// leaving the digits it used there (a column's values mostly share them). The text is the same whatever the hint:
+        /// two decimals of at most 15 significant digits that both read back as one double are the same number, and
+        /// trailing zeros are dropped.
+        /// </summary>
+        public static bool TryFormatPlain(double value, Span<byte> destination, out int written, ref int hint)
+        {
             written = 0;
             if (double.IsNaN(value) || double.IsInfinity(value))
                 return false;
@@ -168,14 +180,26 @@ namespace ColPack.Csv
             // Fast path: the fewest fraction digits k with which round(value * 10^k) / 10^k is exactly the value.
             if (value < 1e15)
             {
+                int h = hint;
+                if ((uint)h <= 15)
+                {
+                    double scaled = Math.Round(value * Pow10[h]);
+                    if (scaled < 1e15 && scaled / Pow10[h] == value)
+                    {
+                        written = position + WritePlainDecimal((ulong)scaled, h, destination.Slice(position));
+                        return true;
+                    }
+                }
+
                 for (int k = 0; k <= 15; k++)
                 {
                     double scaled = Math.Round(value * Pow10[k]);
                     if (scaled >= TwoPow53)
                         break;
-                    if (scaled / Pow10[k] == value && SignificantDigits((long)scaled) <= 15)
+                    if (scaled < 1e15 && scaled / Pow10[k] == value)
                     {
-                        written = position + WriteFixed((long)scaled, k, destination.Slice(position));
+                        hint = k;
+                        written = position + WritePlainDecimal((ulong)scaled, k, destination.Slice(position));
                         return true;
                     }
                 }
@@ -213,17 +237,6 @@ namespace ColPack.Csv
 
 
         // === Helpers ===
-
-        private static int SignificantDigits(long value)
-        {
-            int digits = 1;
-            while (value >= 10)
-            {
-                value /= 10;
-                digits++;
-            }
-            return digits;
-        }
 
         // An unsigned mantissa with `fraction` digits after the point; trailing fraction zeros dropped when `trim`.
         private static int WriteFixed(long mantissa, int fraction, Span<byte> destination, bool trim = true)
@@ -321,19 +334,92 @@ namespace ColPack.Csv
             return position;
         }
 
+        // "00" to "99".
+        private static readonly byte[] TwoDigits = BuildTwoDigits();
+
+        private static byte[] BuildTwoDigits()
+        {
+            var table = new byte[200];
+            for (int i = 0; i < 100; i++)
+            {
+                table[2 * i] = (byte)('0' + i / 10);
+                table[2 * i + 1] = (byte)('0' + i % 10);
+            }
+            return table;
+        }
+
+        // mantissa / 10^fraction without trailing fraction zeros: what WriteFixed writes with trim, for a mantissa below 10^15.
+        private static int WritePlainDecimal(ulong mantissa, int fraction, Span<byte> destination)
+        {
+            while (fraction > 0 && mantissa % 10 == 0)
+            {
+                mantissa /= 10;
+                fraction--;
+            }
+
+            int length = 1;
+            for (ulong bound = 10; length < 20 && mantissa >= bound; bound *= 10)
+                length++;
+
+            int integerDigits = length - fraction;
+            int leading = integerDigits <= 0 ? 2 - integerDigits : 0; // "0." and the zeros after the point
+            int total = leading + length + (fraction > 0 && integerDigits > 0 ? 1 : 0);
+
+            // Digits from the end, the point inserted after the integer part.
+            int end = total;
+            int pointAt = fraction > 0 && integerDigits > 0 ? integerDigits : -1;
+            int written = 0;
+            while (written < length)
+            {
+                if (end - 1 == pointAt)
+                {
+                    destination[--end] = (byte)'.';
+                    continue;
+                }
+
+                if (length - written >= 2 && end - 2 != pointAt && end - 1 != pointAt)
+                {
+                    ulong pair = mantissa % 100;
+                    mantissa /= 100;
+                    destination[--end] = TwoDigits[2 * pair + 1];
+                    destination[--end] = TwoDigits[2 * pair];
+                    written += 2;
+                }
+                else
+                {
+                    destination[--end] = (byte)('0' + mantissa % 10);
+                    mantissa /= 10;
+                    written++;
+                }
+            }
+
+            if (leading > 0)
+            {
+                destination[0] = (byte)'0';
+                destination[1] = (byte)'.';
+                for (int i = 2; i < leading; i++)
+                    destination[i] = (byte)'0';
+            }
+
+            return total;
+        }
+
         private static int WriteDigits(ulong value, Span<byte> destination)
         {
-            Span<byte> buffer = stackalloc byte[20];
-            int length = 0;
-            do
-            {
-                buffer[length++] = (byte)('0' + value % 10);
-                value /= 10;
-            }
-            while (value != 0);
+            int length = 1;
+            for (ulong bound = 10; length < 20 && value >= bound; bound *= 10)
+                length++;
 
-            for (int i = 0; i < length; i++)
-                destination[i] = buffer[length - 1 - i];
+            int end = length;
+            while (end >= 2)
+            {
+                ulong pair = value % 100;
+                value /= 100;
+                destination[--end] = TwoDigits[2 * pair + 1];
+                destination[--end] = TwoDigits[2 * pair];
+            }
+            if (end == 1)
+                destination[0] = (byte)('0' + value);
 
             return length;
         }

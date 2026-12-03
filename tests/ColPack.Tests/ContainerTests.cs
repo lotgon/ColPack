@@ -174,6 +174,13 @@ namespace ColPack.Tests
                 Assert.True(format.TryParse(buffer.AsSpan(0, n), out long back), Encoding.ASCII.GetString(buffer, 0, n));
                 Assert.Equal(value, back);
 
+                // A following time, mostly within the same second (the formatter keeps the text of the last second).
+                long next = value + g.Below(3) * format.UnitsPerSecond / 1000 * (pattern.Contains("ss") ? 1 : 60_000);
+                var nextText = new byte[64];
+                Assert.True(format.TryFormat(next, nextText, out int m));
+                Assert.True(format.TryParse(nextText.AsSpan(0, m), out long nextBack), Encoding.ASCII.GetString(nextText, 0, m));
+                Assert.Equal(next, nextBack);
+
                 if (unit is "s" or "ms" && pattern.StartsWith("yyyy"))
                 {
                     var expected = TimeFormat.ToDateTime(value, unit).ToString(pattern, CultureInfo.InvariantCulture);
@@ -224,6 +231,12 @@ namespace ColPack.Tests
                     continue; // .NET Framework: no text of 17 digits or fewer parses back as the value
                 }
                 var span = buffer.AsSpan(0, n);
+
+                // The same text whatever fraction digits are tried first.
+                int hint = (int)g.Below(17) - 1;
+                var hinted = new byte[NumberText.MaxLength];
+                Assert.True(NumberText.TryFormatPlain(value, hinted, out int m, ref hint));
+                Assert.Equal(Encoding.ASCII.GetString(buffer, 0, n), Encoding.ASCII.GetString(hinted, 0, m));
                 Assert.True(NumberText.TryParseDouble(span, out double back, out _), Encoding.ASCII.GetString(buffer, 0, n));
 #if NET
                 // On .NET Framework the slow path of the parse (beyond 15 digits) is the runtime's, not correctly rounded;

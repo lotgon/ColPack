@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace ColPack.Csv
@@ -19,6 +20,17 @@ namespace ColPack.Csv
         private readonly int _fractionDigits;
         private readonly long _fractionScale; // units per fraction digit step: unitsPerSecond / 10^digits
         private readonly int _present; // bit (int)Kind set for every token kind of the pattern
+        private readonly int _fractionOffset = -1; // where the fraction digits are in every text; -1 without
+
+
+        [ThreadStatic] private static TimeFormat t_cachedFormat;
+        [ThreadStatic] private static long t_cachedSeconds;
+        [ThreadStatic] private static byte[] t_cachedText;
+        [ThreadStatic] private static long t_cachedDays;
+        [ThreadStatic] private static int t_cachedDate; // year * 10000 + month * 100 + day; 0 when nothing is cached
+
+        // "00" to "99": the text of a two-digit field (month, day, hour, minute, second; all below 100).
+        private static readonly byte[] TwoDigits = Enumerable.Range(0, 100).SelectMany(i => new[] { (byte)('0' + i / 10), (byte)('0' + i % 10) }).ToArray();
 
 
         private TimeFormat(string pattern, (Kind, int, byte)[] tokens, int fractionDigits)
@@ -29,6 +41,8 @@ namespace ColPack.Csv
             Width = 0;
             foreach (var t in tokens)
             {
+                if (t.Item1 == Kind.Fraction)
+                    _fractionOffset = Width;
                 Width += t.Item2;
                 _present |= 1 << (int)t.Item1;
             }
@@ -276,11 +290,37 @@ namespace ColPack.Csv
                 return false;
             long fraction = subsecond / _fractionScale;
 
+            // Consecutive times are often of one second: the text of the last second this thread wrote in this pattern
+            // is kept, and only the fraction is written into it.
+            if (ReferenceEquals(t_cachedFormat, this) && t_cachedSeconds == seconds)
+            {
+                t_cachedText.AsSpan(0, Width).CopyTo(destination);
+                if (_fractionOffset >= 0)
+                    WriteNumber(destination.Slice(_fractionOffset), fraction, _fractionDigits);
+                written = Width;
+                return true;
+            }
+
             long days = FloorDiv(seconds, 86_400);
             long secondOfDay = seconds - days * 86_400;
-            var (year, month, day) = CivilFromDays(days);
-            if (year < 0 || year > 9999)
-                return false;
+
+            // Consecutive times are mostly of one day: the date of the last day this thread formatted is kept.
+            long year;
+            int month, day;
+            if (t_cachedDate != 0 && t_cachedDays == days)
+            {
+                year = t_cachedDate / 10_000;
+                month = t_cachedDate / 100 % 100;
+                day = t_cachedDate % 100;
+            }
+            else
+            {
+                (year, month, day) = CivilFromDays(days);
+                if (year < 0 || year > 9999)
+                    return false;
+                t_cachedDays = days;
+                t_cachedDate = (int)year * 10_000 + month * 100 + day;
+            }
 
             // A pattern without hours, minutes or seconds cannot show them.
             if (!HasToken(Kind.Hour) && secondOfDay != 0 || !HasToken(Kind.Minute) && secondOfDay % 3_600 != 0 || !HasToken(Kind.Second) && secondOfDay % 60 != 0)
@@ -307,16 +347,41 @@ namespace ColPack.Csv
                     continue;
                 }
 
-                for (int i = width - 1; i >= 0; i--)
+                if (width == 2)
                 {
-                    destination[position + i] = (byte)('0' + number % 10);
-                    number /= 10;
+                    destination[position] = TwoDigits[2 * number];
+                    destination[position + 1] = TwoDigits[2 * number + 1];
+                }
+                else
+                {
+                    for (int i = width - 1; i >= 0; i--)
+                    {
+                        destination[position + i] = (byte)('0' + number % 10);
+                        number /= 10;
+                    }
                 }
                 position += width;
             }
 
             written = position;
+
+            t_cachedText ??= new byte[64];
+            if (Width <= t_cachedText.Length)
+            {
+                destination.Slice(0, Width).CopyTo(t_cachedText);
+                t_cachedSeconds = seconds;
+                t_cachedFormat = this;
+            }
             return true;
+        }
+
+        private static void WriteNumber(Span<byte> destination, long number, int width)
+        {
+            for (int i = width - 1; i >= 0; i--)
+            {
+                destination[i] = (byte)('0' + number % 10);
+                number /= 10;
+            }
         }
 
         private bool HasToken(Kind kind) => (_present & (1 << (int)kind)) != 0;

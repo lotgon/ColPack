@@ -188,7 +188,7 @@ namespace ColPack.Csv
                     written = NumberText.FormatInt64(int64, destination);
                     break;
                 case CellKind.DoublePlain:
-                    if (!NumberText.TryFormatPlain(dbl, destination, out written))
+                    if (!NumberText.TryFormatPlain(dbl, destination, out written, ref _plainDigits))
                         return false;
                     break;
                 case CellKind.DoubleFixed:
@@ -204,6 +204,9 @@ namespace ColPack.Csv
             position += written;
             return true;
         }
+
+        // The fraction digits of the last plain double written: a hint only (threads may race on it; any value gives the same text).
+        private int _plainDigits = -1;
 
         private static void Ensure(ref byte[] buffer, int position, int needed)
         {
