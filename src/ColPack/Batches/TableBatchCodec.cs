@@ -132,11 +132,6 @@ namespace ColPack.Batches
             int maxPayload = MaxPayloadOf(formatVersion, rows, columns);
             var payload = new ByteSink(Math.Min(maxPayload, rows * columns * 4 + 64), maxPayload);
 
-            using var chooser = new Compressor(ChoiceZstdLevel);
-
-            for (int c = 0; c < columns; c++)
-                payload.WriteByte((byte)batch.Columns[c].Type);
-
             long first = 0, last = 0;
             bool keyRange;
 
@@ -144,6 +139,11 @@ namespace ColPack.Batches
             {
                 if (formatVersion == FormatVersion1)
                 {
+                    using var chooser = new Compressor(ChoiceZstdLevel);
+
+                    for (int c = 0; c < columns; c++)
+                        payload.WriteByte((byte)batch.Columns[c].Type);
+
                     WriteIntStream(payload, batch.Time, chooser, stats, time: true);
 
                     for (int c = 1; c < columns; c++)
@@ -153,9 +153,7 @@ namespace ColPack.Batches
                 }
                 else
                 {
-                    for (int c = 0; c < columns; c++)
-                        WriteColumn(payload, batch.Columns[c], rows, chooser, stats, time: c == 0 && batch.Columns[0].Type == TableColumnType.Time);
-
+                    ColumnSections.Write(payload, batch, stats);
                     keyRange = HasKeyRange(batch.Columns[0]);
                 }
             }
@@ -167,7 +165,9 @@ namespace ColPack.Batches
             if (keyRange)
                 (first, last) = MinMax(batch.Columns[0].Int64Values);
 
-            var result = Assemble(payload.Written, formatVersion, batch.SchemaId, rows, columns, first, last, keyRange);
+            // Format 2 compresses each column's section alone; format 1 compresses the whole payload.
+            var result = Assemble(payload.Written, formatVersion, batch.SchemaId, rows, columns, first, last, keyRange,
+                allowCompression: formatVersion == FormatVersion1);
 
             if (stats is not null)
             {
@@ -187,9 +187,76 @@ namespace ColPack.Batches
         /// <see cref="TableBatchFormatException"/> for anything wrong; never returns an empty or partial batch. Every size
         /// is checked against the header's row and column counts before it is allocated.
         /// </summary>
-        public static TableBatch Decode(ReadOnlySpan<byte> batch)
+        public static TableBatch Decode(ReadOnlySpan<byte> batch) => Decode(batch, null);
+
+        /// <summary>
+        /// Decodes only the columns whose <paramref name="wanted"/> entry is true (every column when null); the others are
+        /// null in the result. In format 2 the columns not wanted are not decompressed; format 1 decodes them all.
+        /// The checksum covers the whole batch either way.
+        /// </summary>
+        public static TableBatch Decode(ReadOnlySpan<byte> batch, bool[] wanted)
         {
             var header = ParseHeader(batch);
+
+            if (wanted is not null && wanted.Length != header.ColumnCount)
+                throw new ArgumentException($"the batch has {header.ColumnCount} columns, the selection {wanted.Length}", nameof(wanted));
+
+            if (header.FormatVersion == FormatVersion2)
+                return ReadColumnsV2(batch.Slice(HeaderSize), header, wanted);
+
+            return Select(DecodeV1(batch, header), wanted);
+        }
+
+        private static TableBatch Select(TableBatch batch, bool[] wanted)
+        {
+            if (wanted is null)
+                return batch;
+            var columns = new TableBatchColumn[batch.Columns.Count];
+            for (int c = 0; c < columns.Length; c++)
+                columns[c] = wanted[c] ? batch.Columns[c] : null;
+            return new TableBatch(batch.SchemaId, columns, batch.RowCount);
+        }
+
+        private static TableBatch ReadColumnsV2(ReadOnlySpan<byte> payload, TableBatchHeader header, bool[] wanted)
+        {
+            // The first column is always decoded when the header has a key range: the range is checked against it.
+            bool[] decode = wanted;
+            if (wanted is not null && header.HasKeyRange && !wanted[0])
+            {
+                decode = (bool[])wanted.Clone();
+                decode[0] = true;
+            }
+
+            var columns = ColumnSections.Read(payload, header.RowCount, header.ColumnCount, decode);
+            CheckKeyRange(columns[0], header);
+
+            if (decode != wanted)
+                columns[0] = null;
+
+            return new TableBatch(header.SchemaId, columns, header.RowCount);
+        }
+
+        private static void CheckKeyRange(TableBatchColumn first, TableBatchHeader header)
+        {
+            if (first is null)
+                return; // not decoded: the header has no key range and the first column was not asked for
+
+            bool keyRange = HasKeyRange(first);
+            if (keyRange != header.HasKeyRange)
+                throw Error(TableBatchFormatError.HeaderMismatch, keyRange
+                    ? "the first column is a time or int64 column without nulls, but the header has no key range"
+                    : "the header has a key range, but the first column is not a time or int64 column without nulls");
+
+            if (keyRange)
+            {
+                var (min, max) = MinMax(first.Int64Values);
+                if (min != header.FirstTime || max != header.LastTime)
+                    throw Error(TableBatchFormatError.HeaderMismatch, "the first column does not have the header's first and last time");
+            }
+        }
+
+        private static TableBatch DecodeV1(ReadOnlySpan<byte> batch, TableBatchHeader header)
+        {
             var stored = batch.Slice(HeaderSize);
             byte[] rented = null;
 
@@ -394,6 +461,47 @@ namespace ColPack.Batches
         // zstd at the choice level; a tie keeps the rule.
         private static void WriteDoubleColumn(ByteSink payload, ulong[] bits, Compressor chooser, TableBatchEncodeStats stats)
         {
+            var rule = new ByteSink(bits.Length * 3 + 16);
+            var (keptByExceptions, writesDecimal, givenUp, exceptionCount) = WriteDoubleRule(rule, bits, null);
+
+            var raw = new ByteSink(bits.Length * 8 + 2);
+            raw.WriteVarUInt(0);
+            raw.WriteBytes(RawStream(LittleEndianBytes(bits)));
+
+            bool useRaw = Smaller(chooser, raw.Written, rule.Written);
+            payload.WriteBytes(useRaw ? raw.Written : rule.Written);
+
+            // Counted from what was stored. A column kept in the decimal mode by exceptions counts so only when the decimal
+            // writer after its exceptions is what was written (not raw, not a constant left after the exceptions). A column
+            // that gave the decimal mode up is stored without it either way, coded by the double coder or raw.
+            if (stats is not null)
+            {
+                if (useRaw)
+                {
+                    stats.DoubleRaw++;
+                }
+                else
+                {
+                    stats.DoubleCoded++;
+
+                    if (keptByExceptions && writesDecimal)
+                    {
+                        stats.DecimalKeptByExceptions++;
+                        stats.ExceptionCells += exceptionCount;
+                    }
+                }
+
+                if (givenUp)
+                    stats.DecimalGivenUp++;
+            }
+        }
+
+        /// <summary>
+        /// Writes the rule's stream of a double column (the exception list, then the double coder's stream). With
+        /// <paramref name="stats"/> (format 2) the decimal counters count this stream, whether or not it is the one stored.
+        /// </summary>
+        internal static (bool KeptByExceptions, bool WritesDecimal, bool GivenUp, int ExceptionCount) WriteDoubleRule(ByteSink rule, ulong[] bits, TableBatchEncodeStats stats)
+        {
             var exceptions = new List<int>();
             var clean = bits;
             var mantissas = new long[bits.Length];
@@ -425,7 +533,6 @@ namespace ColPack.Batches
                 }
             }
 
-            var rule = new ByteSink(bits.Length * 3 + 16);
             rule.WriteVarUInt((ulong)exceptions.Count);
 
             int previous = 0;
@@ -445,36 +552,19 @@ namespace ColPack.Batches
             else
                 DoubleColumn.Write(rule, clean);
 
-            var raw = new ByteSink(bits.Length * 8 + 2);
-            raw.WriteVarUInt(0);
-            raw.WriteBytes(RawStream(LittleEndianBytes(bits)));
-
-            bool useRaw = Smaller(chooser, raw.Written, rule.Written);
-            payload.WriteBytes(useRaw ? raw.Written : rule.Written);
-
-            // Counted from what was stored. A column kept in the decimal mode by exceptions counts so only when the decimal
-            // writer after its exceptions is what was written (not raw, not a constant left after the exceptions). A column
-            // that gave the decimal mode up is stored without it either way, coded by the double coder or raw.
             if (stats is not null)
             {
-                if (useRaw)
+                if (keptByExceptions && writesDecimal)
                 {
-                    stats.DoubleRaw++;
-                }
-                else
-                {
-                    stats.DoubleCoded++;
-
-                    if (keptByExceptions && writesDecimal)
-                    {
-                        stats.DecimalKeptByExceptions++;
-                        stats.ExceptionCells += exceptions.Count;
-                    }
+                    stats.DecimalKeptByExceptions++;
+                    stats.ExceptionCells += exceptions.Count;
                 }
 
                 if (givenUp)
                     stats.DecimalGivenUp++;
             }
+
+            return (keptByExceptions, writesDecimal, givenUp, exceptions.Count);
         }
 
         private static bool Smaller(Compressor chooser, ReadOnlySpan<byte> raw, ReadOnlySpan<byte> rule)
@@ -676,7 +766,7 @@ namespace ColPack.Batches
             {
                 columns = BinaryPrimitives.ReadUInt16LittleEndian(batch.Slice(16));
 
-                if ((flags & ~(FlagZstd | FlagKeyRange)) != 0)
+                if ((flags & ~FlagKeyRange) != 0)
                     throw Error(TableBatchFormatError.CorruptHeader, $"unknown flags 0x{flags:X2}");
                 if (batch[5] != 0 || batch[6] != 0 || batch[7] != 0 || batch[18] != 0 || batch[19] != 0)
                     throw Error(TableBatchFormatError.CorruptHeader, "reserved header bytes are not zero");
@@ -803,7 +893,7 @@ namespace ColPack.Batches
                                 if (n > 0)
                                 {
                                     var bits = new ulong[n];
-                                    ReadDoubleColumn(ref reader, bits, c);
+                                    ReadDoubleStream(ref reader, bits, c);
                                     for (int r = 0, i = 0; r < rows; r++)
                                         if (present[r])
                                             values[r] = BitConverter.Int64BitsToDouble((long)bits[i++]);
@@ -896,7 +986,7 @@ namespace ColPack.Batches
             }
         }
 
-        private static void ReadDoubleColumn(ref ByteReader reader, Span<ulong> destination, int column)
+        internal static void ReadDoubleStream(ref ByteReader reader, Span<ulong> destination, int column)
         {
             int n = destination.Length;
             ulong exceptionCount = reader.ReadVarUInt();

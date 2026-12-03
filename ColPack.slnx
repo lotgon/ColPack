@@ -1,5 +1,9 @@
 <Solution>
+  <Folder Name="/bench/">
+    <Project Path="bench/ColPack.Bench/ColPack.Bench.csproj" />
+  </Folder>
   <Folder Name="/src/">
+    <Project Path="src/ColPack.Cli/ColPack.Cli.csproj" />
     <Project Path="src/ColPack/ColPack.csproj" />
   </Folder>
   <Folder Name="/tests/">

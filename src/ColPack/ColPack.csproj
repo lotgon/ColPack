@@ -24,7 +24,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ColPack.Tests" />
-    <InternalsVisibleTo Include="colpack" />
+    <InternalsVisibleTo Include="ColPack.Tool" />
+    <InternalsVisibleTo Include="ColPack.Bench" />
   </ItemGroup>
 
 </Project>

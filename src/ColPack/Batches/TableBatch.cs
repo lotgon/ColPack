@@ -71,12 +71,23 @@ namespace ColPack.Batches
             Columns = columns ?? throw new ArgumentNullException(nameof(columns));
         }
 
+        /// <summary>A batch whose row count is given: a decoded selection, where the columns not asked for are null.</summary>
+        public TableBatch(uint schemaId, IReadOnlyList<TableBatchColumn> columns, int rowCount)
+            : this(schemaId, columns)
+        {
+            if (rowCount < 0)
+                throw new ArgumentOutOfRangeException(nameof(rowCount));
+            _rowCount = rowCount;
+        }
+
+        private readonly int _rowCount = -1;
+
 
         public uint SchemaId { get; }
 
         public IReadOnlyList<TableBatchColumn> Columns { get; }
 
-        public int RowCount => Columns.Count == 0 ? 0 : Columns[0].Length;
+        public int RowCount => _rowCount >= 0 ? _rowCount : Columns.Count == 0 ? 0 : Columns[0].Length;
 
         /// <summary>The values of the first column when it is a time or int64 column (format 1: always the time).</summary>
         public long[] Time => Columns[0].Int64Values;
@@ -116,6 +127,9 @@ namespace ColPack.Batches
 
         /// <summary>String columns written (format 2; a string column is always coded).</summary>
         public long StringCoded;
+
+        /// <summary>Time and int64 columns written as values divided by their greatest common divisor (format 2).</summary>
+        public long ScaledColumns;
 
         /// <summary>
         /// Double values set aside as exceptions in the columns counted in <see cref="DecimalKeptByExceptions"/>. Exceptions

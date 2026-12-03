@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- Not "colpack": next to ColPack.dll on a case-insensitive file system the two would be one file.
+         The published executable is renamed to colpack(.exe) below. -->
+    <AssemblyName>ColPack.Tool</AssemblyName>
+    <RootNamespace>ColPack.Cli</RootNamespace>
+    <Version>0.1.0</Version>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <!-- One native executable per platform: dotnet publish -r win-x64 (or linux-x64) -c Release. -->
+    <PublishAot>true</PublishAot>
+    <StripSymbols>true</StripSymbols>
+    <OptimizationPreference>Speed</OptimizationPreference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ColPack\ColPack.csproj" />
+  </ItemGroup>
+
+  <Target Name="RenameToColpack" AfterTargets="Publish">
+    <Copy SourceFiles="$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)" DestinationFiles="$(PublishDir)colpack$(_NativeExecutableExtension)" Condition="Exists('$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)')" />
+    <Delete Files="$(PublishDir)ColPack.Tool$(_NativeExecutableExtension)" Condition="Exists('$(PublishDir)colpack$(_NativeExecutableExtension)')" />
+  </Target>
+
+</Project>

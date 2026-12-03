@@ -114,12 +114,19 @@ namespace ColPack.Tests
                     if (e.IsNull(r))
                     {
                         anyNull = true;
-                        Assert.True(a.Type == TableColumnType.Double ? BitConverter.DoubleToInt64Bits(a.DoubleValues[r]) == 0 : a.Int64Values[r] == 0,
-                            $"column {c} row {r}: a null cell decodes as 0");
+                        Assert.True(a.Type switch
+                            {
+                                TableColumnType.Double => BitConverter.DoubleToInt64Bits(a.DoubleValues[r]) == 0,
+                                TableColumnType.String => a.StringValues[r] is null,
+                                _ => a.Int64Values[r] == 0,
+                            }, $"column {c} row {r}: a null cell decodes as 0 (null for a string)");
                         continue;
                     }
 
-                    if (e.Type == TableColumnType.Double)
+                    if (e.Type == TableColumnType.String)
+                        Assert.True(string.Equals(e.StringValues[r], a.StringValues[r], StringComparison.Ordinal),
+                            $"column {c} row {r}: '{e.StringValues[r]}' decoded as '{a.StringValues[r]}'");
+                    else if (e.Type == TableColumnType.Double)
                         Assert.True(BitConverter.DoubleToInt64Bits(e.DoubleValues[r]) == BitConverter.DoubleToInt64Bits(a.DoubleValues[r]),
                             $"column {c} row {r}: {e.DoubleValues[r]:R} decoded as {a.DoubleValues[r]:R}");
                     else
