@@ -11,8 +11,18 @@ that suits it (deltas of times, decimal mantissas of prices, dictionaries and te
 - **A library and a tool**: `ColPack` for .NET (netstandard2.0, net8.0) and the `colpack` command line tool (a native
   executable, no runtime needed).
 
-Measured on 234.7 million EURCHF ticks (CSV `date_time;bid_price;bid_volume;ask_price;ask_volume`, milliseconds):
-see [docs/format.md](docs/format.md#batch-format-2).
+Measured on 234.7 million EURCHF ticks, 76 months (CSV `date_time;bid_price;bid_volume;ask_price;ask_volume`,
+times in milliseconds), every month unpacked byte for byte equal to its CSV:
+
+| | CSV | CSV, zstd -19 | ColPack |
+|---|---:|---:|---:|
+| Size | 12.9 GB | 1,029 MB (4.38 B/tick) | **501 MB (2.13 B/tick)** |
+| Pack | | | 0.75 M ticks/s, 41 MB/s of CSV |
+| A month to CSV (3.2 M ticks) | | 0.11 s (`zstd -dc`) | 0.16 s (`colpack cat`) |
+| One day of a month | | the whole month | 0.03 s + start |
+
+Per month from 1.69 to 2.99 bytes per tick. Native executable, Windows 11, 24 threads. See
+[docs/format.md](docs/format.md#batch-format-2) for the batch size.
 
 ## The tool
 
