@@ -231,7 +231,11 @@ private:
         if (n == 0) {
             // The end: the child must have succeeded and written exactly the CSV's length.
             at_end_ = true;
-            WaitForSingleObject(process_, 30000);
+            // Its output is closed, so it is exiting; one that does not is killed now, not when the stream goes.
+            if (WaitForSingleObject(process_, 30000) != WAIT_OBJECT_0) {
+                TerminateProcess(process_, 1);
+                WaitForSingleObject(process_, 5000);
+            }
             DWORD code = 1;
             if (!GetExitCodeProcess(process_, &code) || code != 0 || (size_ >= 0 && produced_ != size_))
                 end_status_ = STG_E_READFAULT;

@@ -19,6 +19,8 @@ constexpr int kBatchHeaderSize = 48;
 constexpr int64_t kMaxSectionLength = 64LL << 20;
 constexpr uint64_t kMaxColumns = 65535;
 constexpr int64_t kMaxRowsPerBatch = 1 << 20;
+constexpr size_t kMaxStringBytes = 1 << 20;     // what Explorer accepts of one name or metadata text
+constexpr size_t kMaxMetadataEntries = 4096;    // and of one metadata map
 
 uint32_t g_table[8][256];
 INIT_ONCE g_table_once = INIT_ONCE_STATIC_INIT;
@@ -80,8 +82,9 @@ public:
         return start;
     }
 
+    // A string of at most kMaxStringBytes (a name, a unit, a metadata key or value: never large).
     bool String(std::wstring& out) {
-        size_t n = Count(remaining());
+        size_t n = Count(remaining() < kMaxStringBytes ? remaining() : kMaxStringBytes);
         const uint8_t* bytes = Bytes(n);
         if (!ok_) return false;
         out.clear();
@@ -95,7 +98,8 @@ public:
     }
 
     bool Map(std::vector<std::pair<std::wstring, std::wstring>>& out) {
-        size_t n = Count(remaining() / 2);
+        // Bounded: a file may not make Explorer hold millions of (even empty) entries.
+        size_t n = Count(remaining() / 2 < kMaxMetadataEntries ? remaining() / 2 : kMaxMetadataEntries);
         for (size_t i = 0; ok_ && i < n; i++) {
             std::wstring key, value;
             if (!String(key) || !String(value)) return false;
@@ -247,8 +251,15 @@ std::wstring FileInfo::TrailerMeta(const wchar_t* key) const {
 
 bool ReadFileInfo(const wchar_t* path, FileInfo& info, std::wstring& error) noexcept {
     try {
-        HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
-                                  FILE_ATTRIBUTE_NORMAL, nullptr);
+        // Closed on every way out, an exception from Parse included.
+        struct Handle {
+            HANDLE value;
+            ~Handle() {
+                if (value != INVALID_HANDLE_VALUE) CloseHandle(value);
+            }
+        } owner{CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                            FILE_ATTRIBUTE_NORMAL, nullptr)};
+        HANDLE file = owner.value;
         if (file == INVALID_HANDLE_VALUE) return error = L"the file cannot be opened", false;
 
         LARGE_INTEGER size{};
@@ -271,7 +282,6 @@ bool ReadFileInfo(const wchar_t* path, FileInfo& info, std::wstring& error) noex
         } else {
             error = L"the file size cannot be read";
         }
-        CloseHandle(file);
         return result;
     } catch (const std::bad_alloc&) {
         return error = L"out of memory", false;
