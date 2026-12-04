@@ -1,0 +1,4 @@
+LIBRARY colpack-shell
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

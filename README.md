@@ -72,12 +72,42 @@ foreach (int i in reader.BatchesBetween(from, to))
 [Hierarchical Sensor Monitoring](https://github.com/SoftFx/Hierarchical-Sensor-Monitoring) (its table batches and
 sealed-history column coders); format 1 batches are byte for byte HSM's.
 
+## Windows Explorer
+
+```
+colpack shell install      # this user only, no administrator rights
+colpack shell uninstall
+```
+
+With `colpack-shell.dll` next to `colpack.exe`, a `.colpack` file opens in Explorer as a folder (like a `.zip`)
+holding one read-only item, the CSV it was packed from, with its real size and a "Rows and period" column. Copy or
+drag that CSV anywhere to unpack it; double-click it to open it in the program of `.csv` files. The file's context
+menu also has *Open as CSV* and *Unpack to CSV*, and `.csv` / `.csv.zst` files get *Pack to .colpack*. Without the
+DLL, only these verbs are installed.
+
+The DLL (C++, `native/shell`) runs inside Explorer, so it does little: it reads only a file's header, footer and
+index, checking every length and CRC, and never decodes a batch. The CSV's bytes come from `colpack unpack` in a
+process of its own; if that process fails, the copy fails (it never ends short). Explorer keeps the DLL loaded once
+it has opened a `.colpack` file: to replace it, sign out or restart Explorer first.
+
 ## Building
 
 ```
 dotnet test tests/ColPack.Tests
 dotnet publish src/ColPack.Cli -c Release -r win-x64
 ```
+
+The Explorer extension, from a "x64 Native Tools" prompt of Visual Studio 2022 (CMake and Ninja):
+
+```
+cmake -S native/shell -B artifacts/shell-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build artifacts/shell-build
+artifacts\shell-build\colpack_shell_tests.exe artifacts\shell-build\colpack-shell.dll <colpack.exe> <some.colpack> <work folder>
+```
+
+The tests check the header parser against every truncation and byte flip of a small file, then drive the DLL
+through COM as Explorer does (items, details, context menu, view, the stream byte for byte, a damaged batch). Its
+copy-engine test needs `colpack shell install` run first: Explorer resolves the folder through the registration.
 
 ## License
 

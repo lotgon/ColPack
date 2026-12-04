@@ -12,14 +12,21 @@ using Microsoft.Win32;
 namespace ColPack.Cli
 {
     // Windows Explorer integration, per user (HKCU\Software\Classes), no administrator rights:
-    //   .colpack files: Open (unpack into %TEMP% and open the CSV with its default program), Unpack to CSV;
+    //   .colpack files: Open as CSV (unpack into %TEMP% and open the CSV with its default program), Unpack to CSV;
     //   .csv and .csv.zst files: Pack to .colpack.
+    // With colpack-shell.dll next to colpack.exe, a .colpack file also opens in Explorer as a folder holding its CSV,
+    // as a .zip file does (native/shell): the DLL reads only the file's header and index, and the CSV's bytes come from
+    // "colpack unpack" in a process of its own.
     // The verbs run "colpack shell <verb> <file>": its console shows the work and stays open on an error.
     internal static partial class Program
     {
         private const string ProgId = "ColPack.File";
         private const string PackVerb = "ColPack.Pack";
         private const string ClassesRoot = @"Software\Classes";
+        private const string FolderClsid = "{A6EEECB5-20AA-44D7-8EF5-8B22F3966D11}";
+        private const string ShellDll = "colpack-shell.dll";
+        // Explorer's own handler that opens a folder-like file in its window (what .zip files use).
+        private const string ExplorerDelegateExecute = "{11dbb47c-a525-400b-9e80-a54615a090c0}";
 
         private static int Shell(Args a)
         {
@@ -62,16 +69,58 @@ namespace ColPack.Cli
                 progids.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.None);
             }
 
+            string dll = Path.Combine(Path.GetDirectoryName(exe)!, ShellDll);
+            bool folder = File.Exists(dll);
+
+            // Rebuilt whole: an install with the DLL and one without leave different verbs.
+            Registry.CurrentUser.DeleteSubKeyTree($@"{ClassesRoot}\{ProgId}", throwOnMissingSubKey: false);
             using (var cls = Registry.CurrentUser.CreateSubKey($@"{ClassesRoot}\{ProgId}"))
             {
                 cls.SetValue("", "ColPack table");
                 cls.SetValue("FriendlyTypeName", "ColPack table");
                 using (var icon = cls.CreateSubKey("DefaultIcon"))
                     icon.SetValue("", $"\"{exe}\",0");
-                using (var shell = cls.CreateSubKey("shell"))
-                    shell.SetValue("", "open");
-                SetVerb(cls, "open", "Open as CSV", $"{run} open \"%1\"");
+                if (folder)
+                {
+                    using (var clsid = cls.CreateSubKey("CLSID"))
+                        clsid.SetValue("", FolderClsid);
+                    using (var shell = cls.CreateSubKey("shell"))
+                        shell.SetValue("", "open");
+                    using (var open = cls.CreateSubKey(@"shell\open"))
+                    {
+                        open.SetValue("MultiSelectModel", "Document");
+                        using var command = open.CreateSubKey("command");
+                        command.SetValue("", @"%SystemRoot%\Explorer.exe /idlist,%I,%L", RegistryValueKind.ExpandString);
+                        command.SetValue("DelegateExecute", ExplorerDelegateExecute);
+                    }
+                    SetVerb(cls, "opencsv", "Open as CSV", $"{run} open \"%1\"");
+                }
+                else
+                {
+                    using (var shell = cls.CreateSubKey("shell"))
+                        shell.SetValue("", "open");
+                    SetVerb(cls, "open", "Open as CSV", $"{run} open \"%1\"");
+                }
                 SetVerb(cls, "unpack", "Unpack to CSV", $"{run} unpack \"%1\"");
+            }
+
+            Registry.CurrentUser.DeleteSubKeyTree($@"{ClassesRoot}\CLSID\{FolderClsid}", throwOnMissingSubKey: false);
+            if (folder)
+            {
+                using var clsid = Registry.CurrentUser.CreateSubKey($@"{ClassesRoot}\CLSID\{FolderClsid}");
+                clsid.SetValue("", "ColPack folder");
+                using (var server = clsid.CreateSubKey("InprocServer32"))
+                {
+                    server.SetValue("", dll);
+                    server.SetValue("ThreadingModel", "Apartment");
+                }
+                using (var progId = clsid.CreateSubKey("ProgID"))
+                    progId.SetValue("", ProgId);
+                // CATID_BrowsableShellExt: without it Explorer does not treat the file as a folder.
+                clsid.CreateSubKey(@"Implemented Categories\{00021490-0000-0000-C000-000000000046}").Dispose();
+                // SFGAO_FOLDER: Explorer browses into the file instead of opening it.
+                using (var attributes = clsid.CreateSubKey("ShellFolder"))
+                    attributes.SetValue("Attributes", unchecked((int)0x20000000), RegistryValueKind.DWord);
             }
 
             using (var csv = Registry.CurrentUser.CreateSubKey($@"{ClassesRoot}\SystemFileAssociations\.csv\shell\{PackVerb}"))
@@ -90,8 +139,12 @@ namespace ColPack.Cli
             }
 
             NotifyAssociationsChanged();
-            Console.Out.WriteLine($"installed for this user: {ColPackFile.Extension} files open as CSV; 'Pack to .colpack' on .csv and .csv.zst files. Commands run {exe}");
+            Console.Out.WriteLine(folder
+                ? $"installed for this user: {ColPackFile.Extension} files open in Explorer as a folder holding their CSV, and have 'Open as CSV' and 'Unpack to CSV'; 'Pack to .colpack' on .csv and .csv.zst files. Commands run {exe}"
+                : $"installed for this user: {ColPackFile.Extension} files open as CSV; 'Pack to .colpack' on .csv and .csv.zst files ({ShellDll} is not next to colpack.exe: no folder view). Commands run {exe}");
             Console.Out.WriteLine("Moved colpack.exe? Run 'colpack shell install' again from its new place. Remove with 'colpack shell uninstall'.");
+            if (folder)
+                Console.Out.WriteLine($"Explorer keeps {ShellDll} loaded once it has opened a {ColPackFile.Extension} file: to replace the DLL, sign out (or restart Explorer) first.");
             return ExitOk;
         }
 
@@ -124,6 +177,7 @@ namespace ColPack.Cli
             DeleteIfEmpty(user, $@"{ClassesRoot}\{ColPackFile.Extension}\OpenWithProgids");
             DeleteIfEmpty(user, $@"{ClassesRoot}\{ColPackFile.Extension}");
             user.DeleteSubKeyTree($@"{ClassesRoot}\{ProgId}", throwOnMissingSubKey: false);
+            user.DeleteSubKeyTree($@"{ClassesRoot}\CLSID\{FolderClsid}", throwOnMissingSubKey: false);
             user.DeleteSubKeyTree($@"{ClassesRoot}\SystemFileAssociations\.csv\shell\{PackVerb}", throwOnMissingSubKey: false);
             user.DeleteSubKeyTree($@"{ClassesRoot}\SystemFileAssociations\.zst\shell\{PackVerb}", throwOnMissingSubKey: false);
             foreach (var path in new[] { @"SystemFileAssociations\.csv\shell", @"SystemFileAssociations\.csv", @"SystemFileAssociations\.zst\shell", @"SystemFileAssociations\.zst" })
