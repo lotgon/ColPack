@@ -1,0 +1,15 @@
+python 3.13.18
+pyarrow 26.0.1
+duckdb 2.0.1
+numpy 2.5.5
+*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***
+xz (XZ Utils) 5.8.1
+gzip 1.13
+ClickHouse local version 26.11.10.7 (official build).
+colpack (ColPack.Cli 0.1.0, built from this repository)
+debian 13.8
+kernel 5.15.167.4-microsoft-standard-WSL2
+CPU(s):                               24
+Model name:                           Intel(R) Core(TM) Ultra 7 270K Plus
+               total        used        free      shared  buff/cache   available
+Mem:              15           2           8           0           4          12

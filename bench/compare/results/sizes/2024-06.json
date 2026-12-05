@@ -1,0 +1,129 @@
+{
+ "month": "2024-06",
+ "formats": {
+  "csv-gzip9": {
+   "bytes": 13143643,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 10.842
+  },
+  "csv-xz9": {
+   "bytes": 8492208,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 39.836
+  },
+  "csv-zstd19": {
+   "bytes": 9646339,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 40.923
+  },
+  "parquet-default": {
+   "bytes": 9849297,
+   "row_groups": 3,
+   "values_equal": true,
+   "seconds": 0.314
+  },
+  "feather-default": {
+   "bytes": 8468546,
+   "values_equal": true,
+   "seconds": 0.232
+  },
+  "duckdb": {
+   "bytes": 16789504,
+   "compression": [
+    [
+     "ask_price",
+     "ALP",
+     19
+    ],
+    [
+     "ask_volume",
+     "ALP",
+     4
+    ],
+    [
+     "ask_volume",
+     "RLE",
+     25
+    ],
+    [
+     "bid_price",
+     "ALP",
+     19
+    ],
+    [
+     "bid_volume",
+     "RLE",
+     20
+    ],
+    [
+     "date_time",
+     "BitPacking",
+     19
+    ]
+   ],
+   "values_equal": true,
+   "seconds": 0.705
+  },
+  "clickhouse-default": {
+   "parts": 1,
+   "rows": 2219311,
+   "bytes": 21057543,
+   "data_compressed_bytes": 21039869,
+   "data_uncompressed_bytes": 88772440,
+   "default_codec": "LZ4",
+   "values_equal": true,
+   "row_order_kept": true,
+   "seconds": 1.188
+  },
+  "colpack": {
+   "bytes": 4597667,
+   "values_equal": true,
+   "byte_exact": true,
+   "batches": 34,
+   "seconds": 10.62
+  },
+  "parquet-tuned": {
+   "bytes": 5820132,
+   "row_groups": 1,
+   "values_equal": true,
+   "seconds": 13.536
+  },
+  "feather-tuned": {
+   "bytes": 7301306,
+   "values_equal": true,
+   "seconds": 19.022
+  },
+  "clickhouse-tuned": {
+   "parts": 1,
+   "rows": 2219311,
+   "bytes": 5723076,
+   "data_compressed_bytes": 5705746,
+   "data_uncompressed_bytes": 88772440,
+   "default_codec": "LZ4",
+   "values_equal": true,
+   "row_order_kept": true,
+   "seconds": 29.398
+  },
+  "csv-zstd22": {
+   "bytes": 9653022,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 89.348
+  }
+ },
+ "rows": 2219311,
+ "csv_bytes": 121809173,
+ "csv_zst_bytes_given": 9646337,
+ "nulls": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "time_sorted": true,
+ "time_duplicates": 1
+}

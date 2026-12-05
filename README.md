@@ -11,17 +11,51 @@ that suits it (deltas of times, decimal mantissas of prices, dictionaries and te
 - **A library and a tool**: `ColPack` for .NET (netstandard2.0, net8.0) and the `colpack` command line tool (a native
   executable, no runtime needed).
 
-Measured on 234.7 million EURCHF ticks, 76 months (CSV `date_time;bid_price;bid_volume;ask_price;ask_volume`,
-times in milliseconds), every month unpacked byte for byte equal to its CSV:
+## Compared with other formats
 
-| | CSV | CSV, zstd -19 | ColPack |
+234.7 million EURCHF ticks, 76 months: CSV `date_time;bid_price;bid_volume;ask_price;ask_volume`, times in
+milliseconds, 12.9 GB (55 bytes per tick). Every format gave back values equal to the source in all 76 months; ColPack
+and the compressed CSVs also give back the CSV text byte for byte, the others keep values only.
+
+| Format | Size | Bytes per tick | × ColPack |
 |---|---:|---:|---:|
-| Size | 12.9 GB | 1,029 MB (4.38 B/tick) | **501 MB (2.13 B/tick)** |
-| Pack | | | 0.75 M ticks/s, 41 MB/s of CSV |
-| A month to CSV (3.2 M ticks) | | 0.11 s (`zstd -dc`) | 0.16 s (`colpack cat`) |
-| One day of a month (`--from`, `--to`) | | the whole month | 0.1 s, start of the process included |
+| **ColPack** | **501 MB** | **2.13** | **1.00** |
+| Parquet, tuned (delta times, zstd 22, large pages) | 629 MB | 2.68 | 1.26 |
+| ClickHouse MergeTree, tuned codecs (`Delta, T64, ZSTD(22)`, ...) | 637 MB | 2.72 | 1.27 |
+| Arrow IPC / Feather v2, tuned | 766 MB | 3.26 | 1.53 |
+| CSV + xz -9 | 909 MB | 3.87 | 1.82 |
+| Arrow IPC / Feather v2, zstd | 925 MB | 3.94 | 1.85 |
+| Parquet, pyarrow defaults + zstd | 1,023 MB | 4.36 | 2.04 |
+| CSV + zstd -19 (`--ultra -22 --long` is no smaller) | 1,030 MB | 4.39 | 2.06 |
+| ClickHouse MergeTree, default codec | 1,383 MB | 5.89 | 2.76 |
+| CSV + gzip -9 | 1,399 MB | 5.96 | 2.79 |
+| DuckDB database file | 1,754 MB | 7.47 | 3.50 |
 
-Per month from 1.69 to 2.99 bytes per tick. Native executable, Windows 11, 24 threads. See
+ColPack is the smallest in every month: 1.69 to 2.99 bytes per tick, 0.75 to 0.87 of the best other format of that
+month. Most of the lead comes from prices (about 43% smaller); the time column, over half of every format's bytes,
+is only 4 to 8% smaller.
+
+Speed on one month (2023-01, 4.84 M ticks), one CPU core, median of 3 runs:
+
+| Format | Write, M ticks/s | Read the month into columns | Read one day |
+|---|---:|---:|---:|
+| **ColPack** | 0.21 (1.00 on 24 threads) | 0.41 s | 0.050 s |
+| Parquet, tuned | 0.18 | 0.10 s | 0.104 s (reads the month) |
+| ClickHouse, tuned codecs | 0.11 | 0.06 s | 0.015 s |
+| Arrow IPC, tuned | 0.15 | 0.08 s | 0.086 s (reads the month) |
+| Parquet, defaults + zstd | 4.48 | 0.09 s | 0.031 s |
+| ClickHouse, default codec | 3.56 | 0.11 s | 0.023 s |
+| DuckDB | 2.70 | 0.29 s | 0.058 s |
+| CSV + zstd -19 | 0.06 | 0.94 s (decompress and parse) | the whole month |
+| CSV + xz -9 | 0.06 | 1.49 s | the whole month |
+
+ColPack trades speed for size: it reads a whole month 3 to 6.6 times slower than Parquet, Arrow and ClickHouse, and
+2 to 4 times faster than a compressed CSV; it writes as fast as the other formats tuned for size, and 15 to 40 times
+slower than their default writers, whose files are 2 to 3.5 times larger. A time range reads only its batches.
+Back to CSV text, `colpack cat` takes 0.96 s for this month on one core and 0.15 s on 24 threads (`zstd -dc`: 0.14 s).
+
+Settings of every format, all three months, versions and caveats: [bench/compare/RESULTS.md](bench/compare/RESULTS.md).
+Linux x64 in Docker (WSL2), Python 3.13, pyarrow 26.0.1, DuckDB 2.0.1, ClickHouse 26.11, zstd 1.5.7, xz 5.8.1. See
 [docs/format.md](docs/format.md#batch-format-2) for the batch size.
 
 ## The tool

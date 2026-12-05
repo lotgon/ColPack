@@ -1,0 +1,18 @@
+parquet    date_time              best DELTA_BINARY_PACKED zstd19 page1M  11,883,546   then DELTA_BINARY_PACKED zstd19 page64M 11,883,546; worst dict zstd22 page64M 17,943,551
+parquet    bid_price              best PLAIN zstd22 page1M                4,967,132   then PLAIN zstd22 page64M 4,967,132; worst BYTE_STREAM_SPLIT zstd3 page64M 23,357,379
+parquet    bid_volume             best PLAIN zstd22 page1M                1,741,486   then PLAIN zstd22 page64M 1,741,486; worst BYTE_STREAM_SPLIT zstd3 page64M 4,455,196
+parquet    bid_volume as int64    best PLAIN zstd22 page1M                1,736,800   then PLAIN zstd22 page64M 1,736,800; worst BYTE_STREAM_SPLIT zstd3 page64M 4,293,948
+parquet    ask_price              best PLAIN zstd22 page1M                4,953,099   then PLAIN zstd22 page64M 4,953,099; worst BYTE_STREAM_SPLIT zstd3 page64M 23,301,271
+parquet    ask_volume             best PLAIN zstd22 page1M                1,077,786   then PLAIN zstd22 page64M 1,077,786; worst BYTE_STREAM_SPLIT zstd3 page64M 2,151,254
+parquet    ask_volume as int64    best PLAIN zstd22 page1M                1,079,300   then PLAIN zstd22 page64M 1,079,300; worst BYTE_STREAM_SPLIT zstd3 page64M 2,633,392
+clickhouse date_time              best Delta, T64, ZSTD(22)              11,286,954   then Delta, GCD, T64, ZSTD(22) 11,308,397; worst LZ4 40,973,054
+clickhouse bid_price              best Delta, ZSTD(22)                    4,435,552   then ZSTD(22) 5,315,598; worst Gorilla 32,038,136
+clickhouse bid_volume             best ZSTD(22)                           1,803,268   then Delta, ZSTD(22) 2,364,544; worst LZ4 7,312,084
+clickhouse bid_volume as Int64    best GCD, ZSTD(22)                      1,774,068   then ZSTD(22) 1,797,546; worst T64, ZSTD(22) 4,567,247
+clickhouse ask_price              best Delta, ZSTD(22)                    4,444,315   then ZSTD(22) 5,296,446; worst Gorilla 31,427,703
+clickhouse ask_volume             best ZSTD(22)                           1,118,272   then Delta, ZSTD(22) 1,442,894; worst LZ4 4,610,285
+clickhouse ask_volume as Int64    best GCD, ZSTD(22)                      1,104,574   then ZSTD(22) 1,121,289; worst T64, ZSTD(22) 2,765,508
+feather    zstd22 chunk1048576              28,730,278
+feather    zstd22 chunk16777216             28,730,278
+feather    zstd19 chunk1048576              28,782,678
+feather    zstd19 chunk16777216             28,782,678

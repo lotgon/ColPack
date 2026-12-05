@@ -1,0 +1,7 @@
+# Context filter for bench/compare/Dockerfile (BuildKit reads <Dockerfile>.dockerignore): sources only.
+*
+!src/ColPack/**
+!src/ColPack.Cli/**
+!bench/compare/colpack-read/**
+**/bin
+**/obj

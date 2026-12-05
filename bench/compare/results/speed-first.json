@@ -1,0 +1,3062 @@
+{
+ "2020-08": {
+  "day": "2020-08-12",
+  "formats": {
+   "csv-gzip9": {
+    "bytes": 11649423,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 8.733035113999904,
+    "write.runs": [
+     {
+      "write_s": 8.934192546000304
+     },
+     {
+      "write_s": 8.733035113999904
+     },
+     {
+      "write_s": 8.65308276099995
+     }
+    ],
+    "read.read_s": 0.37708363000001555,
+    "read.runs": [
+     {
+      "read_s": 0.4060592400001042,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.3705526170001576,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.37708363000001555,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.371663276000163,
+    "day.runs": [
+     {
+      "day_s": 0.371663276000163,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.3707280119997449,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.37177687599978526,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.tocsv_s": 0.21288118399979794,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.21816962299999432
+     },
+     {
+      "tocsv_s": 0.21217910699988352
+     },
+     {
+      "tocsv_s": 0.21288118399979794
+     }
+    ],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-xz9": {
+    "bytes": 8061376,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 34.44895668299978,
+    "write.runs": [
+     {
+      "write_s": 31.610203818000173
+     },
+     {
+      "write_s": 35.231471278999834
+     },
+     {
+      "write_s": 34.44895668299978
+     }
+    ],
+    "read.read_s": 0.6745125239999652,
+    "read.runs": [
+     {
+      "read_s": 0.7210422789999029,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.6666397710000638,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.6745125239999652,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.6306502790002924,
+    "day.runs": [
+     {
+      "day_s": 0.6331518669999241,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.6306502790002924,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.6210535199998048,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.tocsv_s": 0.32818469799985905,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.3268305269998564
+     },
+     {
+      "tocsv_s": 0.3338022259999889
+     },
+     {
+      "tocsv_s": 0.32818469799985905
+     }
+    ],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-zstd19": {
+    "bytes": 9333440,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 34.88466382800016,
+    "write.runs": [
+     {
+      "write_s": 36.09835285600002
+     },
+     {
+      "write_s": 34.88466382800016
+     },
+     {
+      "write_s": 34.22944357100005
+     }
+    ],
+    "read.read_s": 0.46844642499991096,
+    "read.runs": [
+     {
+      "read_s": 0.42081591499982096,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.46844642499991096,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.48101248900002247,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.35859387700020307,
+    "day.runs": [
+     {
+      "day_s": 0.47126401000014084,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.35859387700020307,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.35637118400018153,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.tocsv_s": 0.07277514099996552,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.07277514099996552
+     },
+     {
+      "tocsv_s": 0.07564083000033861
+     },
+     {
+      "tocsv_s": 0.05735451500004274
+     }
+    ],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-zstd22": {
+    "bytes": 9334708,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 62.253295809000065,
+    "write.runs": [
+     {
+      "write_s": 65.4394068329998
+     },
+     {
+      "write_s": 62.157061457000054
+     },
+     {
+      "write_s": 62.253295809000065
+     }
+    ],
+    "read.read_s": 0.3613904039998488,
+    "read.runs": [
+     {
+      "read_s": 0.36174104400015494,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.3599475859996346,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.3613904039998488,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.38110695500017755,
+    "day.runs": [
+     {
+      "day_s": 0.38110695500017755,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.3705349780002507,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.42135149099976843,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.tocsv_s": 0.06491655100035132,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.0657644650000293
+     },
+     {
+      "tocsv_s": 0.06491655100035132
+     },
+     {
+      "tocsv_s": 0.06473912100000234
+     }
+    ],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "parquet-default": {
+    "bytes": 8975611,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.46418911499995374,
+    "write.parse_s": 0.2981394260000343,
+    "write.encode_s": 0.16426999500026795,
+    "write.runs": [
+     {
+      "write_s": 0.46418911499995374,
+      "parse_s": 0.2981394260000343,
+      "encode_s": 0.16604968899991945
+     },
+     {
+      "write_s": 0.46004426299987244,
+      "parse_s": 0.29717575499989834,
+      "encode_s": 0.1628685079999741
+     },
+     {
+      "write_s": 0.4700703319999775,
+      "parse_s": 0.30580033699970954,
+      "encode_s": 0.16426999500026795
+     }
+    ],
+    "read.read_s": 0.043796834999739076,
+    "read.runs": [
+     {
+      "read_s": 0.059106773999701545,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.04333654199990633,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.043796834999739076,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.02994794999995065,
+    "day.runs": [
+     {
+      "day_s": 0.03166184300016539,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 2
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.02994794999995065,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 2
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.028911964000144508,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 2
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "row groups",
+     "read": 1,
+     "total": 2
+    }
+   },
+   "parquet-tuned": {
+    "bytes": 5548241,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 11.406081757000265,
+    "write.parse_s": 0.28708362299994405,
+    "write.encode_s": 11.12048884700016,
+    "write.runs": [
+     {
+      "write_s": 11.318148041999848,
+      "parse_s": 0.28946494199999506,
+      "encode_s": 11.028683099999853
+     },
+     {
+      "write_s": 11.406081757000265,
+      "parse_s": 0.2855929100001049,
+      "encode_s": 11.12048884700016
+     },
+     {
+      "write_s": 12.600229720999778,
+      "parse_s": 0.28708362299994405,
+      "encode_s": 12.313146097999834
+     }
+    ],
+    "read.read_s": 0.05296832200019708,
+    "read.runs": [
+     {
+      "read_s": 0.05296832200019708,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.046223138000186736,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.060694818000229134,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.052440086000387964,
+    "day.runs": [
+     {
+      "day_s": 0.050523113000053854,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.052440086000387964,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.06245315500018478,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "row groups",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "feather-default": {
+    "bytes": 8574714,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.472389776,
+    "write.parse_s": 0.33587307800007693,
+    "write.encode_s": 0.13651669799992305,
+    "write.runs": [
+     {
+      "write_s": 0.472389776,
+      "parse_s": 0.33587307800007693,
+      "encode_s": 0.13651669799992305
+     },
+     {
+      "write_s": 0.4640993149996575,
+      "parse_s": 0.32926078099990264,
+      "encode_s": 0.13483853399975487
+     },
+     {
+      "write_s": 0.5930054810000911,
+      "parse_s": 0.37838116800003263,
+      "encode_s": 0.21462431300005846
+     }
+    ],
+    "read.read_s": 0.0644193160001123,
+    "read.runs": [
+     {
+      "read_s": 0.09155680899993968,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.057501652000155445,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.0644193160001123,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.06445054499999969,
+    "day.runs": [
+     {
+      "day_s": 0.06887206399960633,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.06445054499999969,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.060827901999800815,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "feather-tuned": {
+    "bytes": 6850434,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 15.724553176999962,
+    "write.parse_s": 0.3065898519998882,
+    "write.encode_s": 15.417963325000073,
+    "write.runs": [
+     {
+      "write_s": 15.603461917000004,
+      "parse_s": 0.309991928999807,
+      "encode_s": 15.293469988000197
+     },
+     {
+      "write_s": 15.724553176999962,
+      "parse_s": 0.3065898519998882,
+      "encode_s": 15.417963325000073
+     },
+     {
+      "write_s": 15.857633050999993,
+      "parse_s": 0.2960479460002716,
+      "encode_s": 15.561585104999722
+     }
+    ],
+    "read.read_s": 0.03300790399998732,
+    "read.runs": [
+     {
+      "read_s": 0.03300790399998732,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.032554102999711176,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.03673783799968078,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.03803329599986682,
+    "day.runs": [
+     {
+      "day_s": 0.0399457519997668,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.03714906899995185,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.03803329599986682,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "duckdb": {
+    "bytes": 18100224,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.5472212939998826,
+    "write.runs": [
+     {
+      "write_s": 0.614489512000091
+     },
+     {
+      "write_s": 0.5169308380000075
+     },
+     {
+      "write_s": 0.5472212939998826
+     }
+    ],
+    "read.read_s": 0.10040287499987244,
+    "read.runs": [
+     {
+      "read_s": 0.13191437800014683,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.10040287499987244,
+      "rows": 1845139
+     },
+     {
+      "read_s": 0.09821561400030987,
+      "rows": 1845139
+     }
+    ],
+    "day.day_s": 0.05541120099996988,
+    "day.runs": [
+     {
+      "day_s": 0.05541120099996988,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 2,
+       "total": 16
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.05425682200029769,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 2,
+       "total": 16
+      },
+      "rows": 127768
+     },
+     {
+      "day_s": 0.05574566199993569,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 2,
+       "total": 16
+      },
+      "rows": 127768
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "row groups (122,880 rows)",
+     "read": 2,
+     "total": 16
+    }
+   },
+   "clickhouse-default": {
+    "bytes": 20981122,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.362,
+    "write.runs": [
+     {
+      "write_s": 0.453
+     },
+     {
+      "write_s": 0.35300000000000004
+     },
+     {
+      "write_s": 0.362
+     }
+    ],
+    "read.read_s": 0.039,
+    "read.runs": [
+     {
+      "read_s": 0.058
+     },
+     {
+      "read_s": 0.039
+     },
+     {
+      "read_s": 0.036
+     }
+    ],
+    "day.day_s": 0.014,
+    "day.runs": [
+     {
+      "rows": 127768,
+      "day_s": 0.021,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 17,
+       "total": 226
+      }
+     },
+     {
+      "rows": 127768,
+      "day_s": 0.014,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 17,
+       "total": 226
+      }
+     },
+     {
+      "rows": 127768,
+      "day_s": 0.013,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 17,
+       "total": 226
+      }
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": null,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "granules (8,192 rows)",
+     "read": 17,
+     "total": 226
+    }
+   },
+   "clickhouse-tuned": {
+    "bytes": 5905814,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 21.923,
+    "write.runs": [
+     {
+      "write_s": 22.411
+     },
+     {
+      "write_s": 21.923
+     },
+     {
+      "write_s": 21.698999999999998
+     }
+    ],
+    "read.read_s": 0.033,
+    "read.runs": [
+     {
+      "read_s": 0.034
+     },
+     {
+      "read_s": 0.033
+     },
+     {
+      "read_s": 0.032
+     }
+    ],
+    "day.day_s": 0.012,
+    "day.runs": [
+     {
+      "rows": 127768,
+      "day_s": 0.014,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 17,
+       "total": 226
+      }
+     },
+     {
+      "rows": 127768,
+      "day_s": 0.012,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 17,
+       "total": 226
+      }
+     },
+     {
+      "rows": 127768,
+      "day_s": 0.012,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 17,
+       "total": 226
+      }
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": null,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "granules (8,192 rows)",
+     "read": 17,
+     "total": 226
+    }
+   },
+   "colpack": {
+    "bytes": 4421068,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 13.97541466499979,
+    "write.runs": [
+     {
+      "write_s": 13.97541466499979
+     },
+     {
+      "write_s": 14.191185548999783
+     },
+     {
+      "write_s": 13.898540871000023
+     }
+    ],
+    "read.read_s": 0.1673528,
+    "read.wall_s": 0.17543737899995904,
+    "read.runs": [
+     {
+      "rows": 1845139,
+      "wall_s": 0.16843414899994968,
+      "read_s": 0.1555385
+     },
+     {
+      "rows": 1845139,
+      "wall_s": 0.17555477099995187,
+      "read_s": 0.1676967
+     },
+     {
+      "rows": 1845139,
+      "wall_s": 0.17543737899995904,
+      "read_s": 0.1673528
+     }
+    ],
+    "day.day_s": 0.0167598,
+    "day.wall_s": 0.029629286999806936,
+    "day.cat_s": 0.046349571000064316,
+    "day.runs": [
+     {
+      "rows": 127768,
+      "wall_s": 0.029757421999875078,
+      "cat_s": 0.046349571000064316,
+      "day_s": 0.026694,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 29
+      }
+     },
+     {
+      "rows": 127768,
+      "wall_s": 0.029629286999806936,
+      "cat_s": 0.04543445800027257,
+      "day_s": 0.0166707,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 29
+      }
+     },
+     {
+      "rows": 127768,
+      "wall_s": 0.027235956999902555,
+      "cat_s": 0.04760618699992847,
+      "day_s": 0.0167598,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 29
+      }
+     }
+    ],
+    "tocsv.tocsv_s": 0.4299587700002121,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.4387405359998411
+     },
+     {
+      "tocsv_s": 0.4299587700002121
+     },
+     {
+      "tocsv_s": 0.40682483099999445
+     }
+    ],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "batches (65,536 rows)",
+     "read": 3,
+     "total": 29
+    }
+   },
+   "colpack-mt": {
+    "bytes": 4421068,
+    "threads": "all (24)",
+    "write.write_s": 2.855727384000147,
+    "write.runs": [
+     {
+      "write_s": 2.8701955030001045
+     },
+     {
+      "write_s": 2.855727384000147
+     },
+     {
+      "write_s": 2.7653310339997006
+     }
+    ],
+    "read.read_s": 0.1169731,
+    "read.wall_s": 0.12578725599996687,
+    "read.runs": [
+     {
+      "rows": 1845139,
+      "wall_s": 0.12479203300017616,
+      "read_s": 0.1164471
+     },
+     {
+      "rows": 1845139,
+      "wall_s": 0.12578725599996687,
+      "read_s": 0.1176391
+     },
+     {
+      "rows": 1845139,
+      "wall_s": 0.12613001799991252,
+      "read_s": 0.1169731
+     }
+    ],
+    "day.day_s": 0.0179321,
+    "day.wall_s": 0.021418166999865207,
+    "day.cat_s": 0.01791646799983937,
+    "day.runs": [
+     {
+      "rows": 127768,
+      "wall_s": 0.020912509000027057,
+      "cat_s": 0.0166466410000794,
+      "day_s": 0.017822,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 29
+      }
+     },
+     {
+      "rows": 127768,
+      "wall_s": 0.021924117999787995,
+      "cat_s": 0.017994457999975566,
+      "day_s": 0.0185342,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 29
+      }
+     },
+     {
+      "rows": 127768,
+      "wall_s": 0.021418166999865207,
+      "cat_s": 0.01791646799983937,
+      "day_s": 0.0179321,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 29
+      }
+     }
+    ],
+    "tocsv.tocsv_s": 0.09139986499985753,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.08913869900015925
+     },
+     {
+      "tocsv_s": 0.09779860100024962
+     },
+     {
+      "tocsv_s": 0.09139986499985753
+     }
+    ],
+    "read.rows": 1845139,
+    "day.rows": 127768,
+    "day.skip": {
+     "units": "batches (65,536 rows)",
+     "read": 3,
+     "total": 29
+    }
+   }
+  },
+  "rows": 1845139,
+  "csv_bytes": 102335340
+ },
+ "2023-01": {
+  "day": "2023-01-18",
+  "formats": {
+   "csv-gzip9": {
+    "bytes": 28127087,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 21.314705867000157,
+    "write.runs": [
+     {
+      "write_s": 21.314705867000157
+     },
+     {
+      "write_s": 21.117549645000054
+     },
+     {
+      "write_s": 21.697117849999813
+     }
+    ],
+    "read.read_s": 0.9154514679999011,
+    "read.runs": [
+     {
+      "read_s": 0.9860201880001114,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.9154514679999011,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.8982391710001139,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 0.9741261220001434,
+    "day.runs": [
+     {
+      "day_s": 0.9129806170003576,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.9741261220001434,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 1.0177455440002632,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.tocsv_s": 0.642249448000257,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.6221627240001908
+     },
+     {
+      "tocsv_s": 0.6515773559999616
+     },
+     {
+      "tocsv_s": 0.642249448000257
+     }
+    ],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-xz9": {
+    "bytes": 18185920,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 84.92494729200007,
+    "write.runs": [
+     {
+      "write_s": 84.92494729200007
+     },
+     {
+      "write_s": 82.30966294899963
+     },
+     {
+      "write_s": 91.08781561900014
+     }
+    ],
+    "read.read_s": 1.4887146969999776,
+    "read.runs": [
+     {
+      "read_s": 1.4456672680003066,
+      "rows": 4841097
+     },
+     {
+      "read_s": 1.496645413999886,
+      "rows": 4841097
+     },
+     {
+      "read_s": 1.4887146969999776,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 1.4834008299999368,
+    "day.runs": [
+     {
+      "day_s": 1.4834008299999368,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 1.4503647279998404,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 1.5407615289996102,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.tocsv_s": 0.7366751399999885,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.7553449010001714
+     },
+     {
+      "tocsv_s": 0.7366751399999885
+     },
+     {
+      "tocsv_s": 0.7357208910002555
+     }
+    ],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-zstd19": {
+    "bytes": 20422076,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 87.41661791500019,
+    "write.runs": [
+     {
+      "write_s": 82.65253170300002
+     },
+     {
+      "write_s": 87.41661791500019
+     },
+     {
+      "write_s": 96.126537138
+     }
+    ],
+    "read.read_s": 0.9443100250000498,
+    "read.runs": [
+     {
+      "read_s": 0.9443100250000498,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.9410386579997976,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.9525027969998519,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 0.9177151779999804,
+    "day.runs": [
+     {
+      "day_s": 0.9071241290002945,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.9232649580003454,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.9177151779999804,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.tocsv_s": 0.14295361399990725,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.14295361399990725
+     },
+     {
+      "tocsv_s": 0.14087745200004065
+     },
+     {
+      "tocsv_s": 0.14819687200042608
+     }
+    ],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-zstd22": {
+    "bytes": 20440577,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 218.19460839999965,
+    "write.runs": [
+     {
+      "write_s": 220.74845195999978
+     },
+     {
+      "write_s": 218.19460839999965
+     },
+     {
+      "write_s": 214.37007252900003
+     }
+    ],
+    "read.read_s": 0.8653443499997593,
+    "read.runs": [
+     {
+      "read_s": 0.8653443499997593,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.8579174199999215,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.9009851119999439,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 0.9186336570001004,
+    "day.runs": [
+     {
+      "day_s": 0.8698286789999656,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.9186336570001004,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.9319116419997044,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.tocsv_s": 0.14496157700023105,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.15666989200008175
+     },
+     {
+      "tocsv_s": 0.1425628060001145
+     },
+     {
+      "tocsv_s": 0.14496157700023105
+     }
+    ],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "parquet-default": {
+    "bytes": 20617295,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 1.0804121860001032,
+    "write.parse_s": 0.6959135810002408,
+    "write.encode_s": 0.3910150030001205,
+    "write.runs": [
+     {
+      "write_s": 1.1125877500003298,
+      "parse_s": 0.7215727470002093,
+      "encode_s": 0.3910150030001205
+     },
+     {
+      "write_s": 1.0804121860001032,
+      "parse_s": 0.6959135810002408,
+      "encode_s": 0.38449860499986244
+     },
+     {
+      "write_s": 1.0781327250001596,
+      "parse_s": 0.6846207290000166,
+      "encode_s": 0.39351199600014297
+     }
+    ],
+    "read.read_s": 0.09437797300006423,
+    "read.runs": [
+     {
+      "read_s": 0.09481847899996865,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.09169486499968116,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.09437797300006423,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 0.030737748999854375,
+    "day.runs": [
+     {
+      "day_s": 0.030031386999780807,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 5
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.030737748999854375,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 5
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.032149796999874525,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 5
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "row groups",
+     "read": 1,
+     "total": 5
+    }
+   },
+   "parquet-tuned": {
+    "bytes": 12151907,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 27.523079711999344,
+    "write.parse_s": 0.7282023249999838,
+    "write.encode_s": 26.790728151999247,
+    "write.runs": [
+     {
+      "write_s": 26.23199875599994,
+      "parse_s": 0.7282023249999838,
+      "encode_s": 25.503796430999955
+     },
+     {
+      "write_s": 28.90132820600047,
+      "parse_s": 0.7242306309999549,
+      "encode_s": 28.177097575000516
+     },
+     {
+      "write_s": 27.523079711999344,
+      "parse_s": 0.7323515600000974,
+      "encode_s": 26.790728151999247
+     }
+    ],
+    "read.read_s": 0.09891708099985408,
+    "read.runs": [
+     {
+      "read_s": 0.10243987200010451,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.09891708099985408,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.0984668729997793,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 0.10427642099966761,
+    "day.runs": [
+     {
+      "day_s": 0.10427642099966761,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.11753948400018999,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.10283806299958087,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "row groups",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "feather-default": {
+    "bytes": 18094690,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.9883111760000247,
+    "write.parse_s": 0.7151999670004443,
+    "write.encode_s": 0.27433712299989566,
+    "write.runs": [
+     {
+      "write_s": 0.9883111760000247,
+      "parse_s": 0.7117142970000714,
+      "encode_s": 0.27659687899995333
+     },
+     {
+      "write_s": 0.9905903400003808,
+      "parse_s": 0.7162532170004852,
+      "encode_s": 0.27433712299989566
+     },
+     {
+      "write_s": 0.9841462399999727,
+      "parse_s": 0.7151999670004443,
+      "encode_s": 0.26894627299952845
+     }
+    ],
+    "read.read_s": 0.12479058600001736,
+    "read.runs": [
+     {
+      "read_s": 0.16010510700016312,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.12479058600001736,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.11417970599995897,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 0.1396792080004161,
+    "day.runs": [
+     {
+      "day_s": 0.1396792080004161,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.1389296880006441,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.1439587240001856,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "feather-tuned": {
+    "bytes": 15271218,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 32.69946306900056,
+    "write.parse_s": 0.7849105219993362,
+    "write.encode_s": 31.868248780000613,
+    "write.runs": [
+     {
+      "write_s": 32.69946306900056,
+      "parse_s": 0.831214288999945,
+      "encode_s": 31.868248780000613
+     },
+     {
+      "write_s": 31.81324996300009,
+      "parse_s": 0.6909462240000721,
+      "encode_s": 31.122303739000017
+     },
+     {
+      "write_s": 38.90744402399923,
+      "parse_s": 0.7849105219993362,
+      "encode_s": 38.1225335019999
+     }
+    ],
+    "read.read_s": 0.1312803000000713,
+    "read.runs": [
+     {
+      "read_s": 0.26734517899967614,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.10878125599992927,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.1312803000000713,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 1.3041727019999598,
+    "day.runs": [
+     {
+      "day_s": 1.3041727019999598,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 1.2116609300001073,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 1.4283877939997183,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "duckdb": {
+    "bytes": 35926016,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 1.7940274140000838,
+    "write.runs": [
+     {
+      "write_s": 2.5086788469998282
+     },
+     {
+      "write_s": 1.7940274140000838
+     },
+     {
+      "write_s": 1.3635164469997108
+     }
+    ],
+    "read.read_s": 0.2944963209993148,
+    "read.runs": [
+     {
+      "read_s": 0.2944963209993148,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.31946767199951864,
+      "rows": 4841097
+     },
+     {
+      "read_s": 0.1948714159998417,
+      "rows": 4841097
+     }
+    ],
+    "day.day_s": 0.05823697699997865,
+    "day.runs": [
+     {
+      "day_s": 0.059196342999712215,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 3,
+       "total": 40
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.05746984899997187,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 3,
+       "total": 40
+      },
+      "rows": 292100
+     },
+     {
+      "day_s": 0.05823697699997865,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 3,
+       "total": 40
+      },
+      "rows": 292100
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "row groups (122,880 rows)",
+     "read": 3,
+     "total": 40
+    }
+   },
+   "clickhouse-default": {
+    "bytes": 18572802,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 1.3579999999999999,
+    "write.runs": [
+     {
+      "write_s": 1.505
+     },
+     {
+      "write_s": 1.3579999999999999
+     },
+     {
+      "write_s": 1.354
+     }
+    ],
+    "read.read_s": 0.111,
+    "read.runs": [
+     {
+      "read_s": 0.124
+     },
+     {
+      "read_s": 0.105
+     },
+     {
+      "read_s": 0.111
+     }
+    ],
+    "day.day_s": 0.023,
+    "day.runs": [
+     {
+      "rows": 292100,
+      "day_s": 0.024,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 37,
+       "total": 591
+      }
+     },
+     {
+      "rows": 292100,
+      "day_s": 0.02,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 37,
+       "total": 591
+      }
+     },
+     {
+      "rows": 292100,
+      "day_s": 0.023,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 37,
+       "total": 591
+      }
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": null,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "granules (8,192 rows)",
+     "read": 37,
+     "total": 591
+    }
+   },
+   "clickhouse-tuned": {
+    "bytes": 12245747,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 42.744,
+    "write.runs": [
+     {
+      "write_s": 43.654
+     },
+     {
+      "write_s": 42.744
+     },
+     {
+      "write_s": 42.205
+     }
+    ],
+    "read.read_s": 0.062,
+    "read.runs": [
+     {
+      "read_s": 0.076
+     },
+     {
+      "read_s": 0.062
+     },
+     {
+      "read_s": 0.062
+     }
+    ],
+    "day.day_s": 0.015,
+    "day.runs": [
+     {
+      "rows": 292100,
+      "day_s": 0.021,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 37,
+       "total": 591
+      }
+     },
+     {
+      "rows": 292100,
+      "day_s": 0.015,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 37,
+       "total": 591
+      }
+     },
+     {
+      "rows": 292100,
+      "day_s": 0.014,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 37,
+       "total": 591
+      }
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": null,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "granules (8,192 rows)",
+     "read": 37,
+     "total": 591
+    }
+   },
+   "colpack": {
+    "bytes": 9365644,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 23.281532265999886,
+    "write.runs": [
+     {
+      "write_s": 23.281532265999886
+     },
+     {
+      "write_s": 23.782075953000458
+     },
+     {
+      "write_s": 22.65983391000009
+     }
+    ],
+    "read.read_s": 0.4078646,
+    "read.wall_s": 0.4210644860004322,
+    "read.runs": [
+     {
+      "rows": 4841097,
+      "wall_s": 0.487982094000472,
+      "read_s": 0.4703889
+     },
+     {
+      "rows": 4841097,
+      "wall_s": 0.4210644860004322,
+      "read_s": 0.4078646
+     },
+     {
+      "rows": 4841097,
+      "wall_s": 0.37606911799957743,
+      "read_s": 0.3636424
+     }
+    ],
+    "day.day_s": 0.0504453,
+    "day.wall_s": 0.05313663400011137,
+    "day.cat_s": 0.09848869899997226,
+    "day.runs": [
+     {
+      "rows": 292100,
+      "wall_s": 0.05387993799922697,
+      "cat_s": 0.09481737599980988,
+      "day_s": 0.051265,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 6,
+       "total": 74
+      }
+     },
+     {
+      "rows": 292100,
+      "wall_s": 0.05313663400011137,
+      "cat_s": 0.09848869899997226,
+      "day_s": 0.0504453,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 6,
+       "total": 74
+      }
+     },
+     {
+      "rows": 292100,
+      "wall_s": 0.04883100600000034,
+      "cat_s": 0.10477130300023418,
+      "day_s": 0.0447766,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 6,
+       "total": 74
+      }
+     }
+    ],
+    "tocsv.tocsv_s": 0.9575572239991743,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.9575572239991743
+     },
+     {
+      "tocsv_s": 0.9448303129993292
+     },
+     {
+      "tocsv_s": 1.0237239719999707
+     }
+    ],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "batches (65,536 rows)",
+     "read": 6,
+     "total": 74
+    }
+   },
+   "colpack-mt": {
+    "bytes": 9365644,
+    "threads": "all (24)",
+    "write.write_s": 4.862104246000854,
+    "write.runs": [
+     {
+      "write_s": 4.995263271999647
+     },
+     {
+      "write_s": 4.862104246000854
+     },
+     {
+      "write_s": 4.842923979999796
+     }
+    ],
+    "read.read_s": 0.2723018,
+    "read.wall_s": 0.28332455400050094,
+    "read.runs": [
+     {
+      "rows": 4841097,
+      "wall_s": 0.2842814460000227,
+      "read_s": 0.2730591
+     },
+     {
+      "rows": 4841097,
+      "wall_s": 0.28332455400050094,
+      "read_s": 0.2723018
+     },
+     {
+      "rows": 4841097,
+      "wall_s": 0.28279764499984594,
+      "read_s": 0.2717875
+     }
+    ],
+    "day.day_s": 0.0306831,
+    "day.wall_s": 0.03443217799940612,
+    "day.cat_s": 0.024955658000180847,
+    "day.runs": [
+     {
+      "rows": 292100,
+      "wall_s": 0.03443217799940612,
+      "cat_s": 0.025229247999959625,
+      "day_s": 0.0306831,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 6,
+       "total": 74
+      }
+     },
+     {
+      "rows": 292100,
+      "wall_s": 0.03352332899976318,
+      "cat_s": 0.023892154000350274,
+      "day_s": 0.0298434,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 6,
+       "total": 74
+      }
+     },
+     {
+      "rows": 292100,
+      "wall_s": 0.034764342999551445,
+      "cat_s": 0.024955658000180847,
+      "day_s": 0.0309146,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 6,
+       "total": 74
+      }
+     }
+    ],
+    "tocsv.tocsv_s": 0.1542368529999294,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.15354810299959354
+     },
+     {
+      "tocsv_s": 0.1542368529999294
+     },
+     {
+      "tocsv_s": 0.16127027999937127
+     }
+    ],
+    "read.rows": 4841097,
+    "day.rows": 292100,
+    "day.skip": {
+     "units": "batches (65,536 rows)",
+     "read": 6,
+     "total": 74
+    }
+   }
+  },
+  "rows": 4841097,
+  "csv_bytes": 267687400
+ },
+ "2026-11": {
+  "day": "2026-11-18",
+  "formats": {
+   "csv-gzip9": {
+    "bytes": 12179227,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 8.38607583599969,
+    "write.runs": [
+     {
+      "write_s": 8.348281886999757
+     },
+     {
+      "write_s": 8.38607583599969
+     },
+     {
+      "write_s": 8.391881606000425
+     }
+    ],
+    "read.read_s": 0.3844645330000276,
+    "read.runs": [
+     {
+      "read_s": 0.4137610269999641,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.3844645330000276,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.37972521299980144,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.38376678900021943,
+    "day.runs": [
+     {
+      "day_s": 0.3876160589998108,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.38376678900021943,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.38251122099973145,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.tocsv_s": 0.23189188100059255,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.23189188100059255
+     },
+     {
+      "tocsv_s": 0.23181808600020304
+     },
+     {
+      "tocsv_s": 0.24757446099920344
+     }
+    ],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-xz9": {
+    "bytes": 7855200,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 34.16861288399923,
+    "write.runs": [
+     {
+      "write_s": 34.16861288399923
+     },
+     {
+      "write_s": 33.66999914600001
+     },
+     {
+      "write_s": 37.77324389600017
+     }
+    ],
+    "read.read_s": 0.6780857780004226,
+    "read.runs": [
+     {
+      "read_s": 0.648212092999529,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.6780857780004226,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.726173000000017,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.7067793230007737,
+    "day.runs": [
+     {
+      "day_s": 1.0336990739997418,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.7067793230007737,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.6428560969998216,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.tocsv_s": 0.32450909199997113,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.3239663539998219
+     },
+     {
+      "tocsv_s": 0.3317783729999064
+     },
+     {
+      "tocsv_s": 0.32450909199997113
+     }
+    ],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-zstd19": {
+    "bytes": 9037047,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 45.41422900500038,
+    "write.runs": [
+     {
+      "write_s": 44.25486422999984
+     },
+     {
+      "write_s": 46.48033955200026
+     },
+     {
+      "write_s": 45.41422900500038
+     }
+    ],
+    "read.read_s": 0.3450630910001564,
+    "read.runs": [
+     {
+      "read_s": 0.3624554289999651,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.3450630910001564,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.33556176100046287,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.3412872349999816,
+    "day.runs": [
+     {
+      "day_s": 0.3412872349999816,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.35326684000028763,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.33413868699972227,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.tocsv_s": 0.051679589999366726,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.05061914100042486
+     },
+     {
+      "tocsv_s": 0.051728679000007105
+     },
+     {
+      "tocsv_s": 0.051679589999366726
+     }
+    ],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "csv-zstd22": {
+    "bytes": 9038673,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 106.53427071199985,
+    "write.runs": [
+     {
+      "write_s": 104.90594647699982
+     },
+     {
+      "write_s": 106.56089999999949
+     },
+     {
+      "write_s": 106.53427071199985
+     }
+    ],
+    "read.read_s": 0.38361568199979956,
+    "read.runs": [
+     {
+      "read_s": 0.38361568199979956,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.3879929570002787,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.38249923399962427,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.38587653800004773,
+    "day.runs": [
+     {
+      "day_s": 0.38587653800004773,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.3919589619999897,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.38493225399997755,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.tocsv_s": 0.06413178500042704,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.06413178500042704
+     },
+     {
+      "tocsv_s": 0.06413851100023749
+     },
+     {
+      "tocsv_s": 0.06342385199968703
+     }
+    ],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "parquet-default": {
+    "bytes": 8695753,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.4519668480006658,
+    "write.parse_s": 0.3015959640006258,
+    "write.encode_s": 0.15037088400003995,
+    "write.runs": [
+     {
+      "write_s": 0.45582169299996167,
+      "parse_s": 0.3016668739992383,
+      "encode_s": 0.15415481900072336
+     },
+     {
+      "write_s": 0.4499067480001031,
+      "parse_s": 0.29997635099971376,
+      "encode_s": 0.14993039700038935
+     },
+     {
+      "write_s": 0.4519668480006658,
+      "parse_s": 0.3015959640006258,
+      "encode_s": 0.15037088400003995
+     }
+    ],
+    "read.read_s": 0.042759367000144266,
+    "read.runs": [
+     {
+      "read_s": 0.052779932999328594,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.042759367000144266,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.03950534600062383,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.02457670799958578,
+    "day.runs": [
+     {
+      "day_s": 0.02457670799958578,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 3
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.024802036999972188,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 3
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.023627843000213034,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 3
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "row groups",
+     "read": 1,
+     "total": 3
+    }
+   },
+   "parquet-tuned": {
+    "bytes": 5109879,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 8.38553108800079,
+    "write.parse_s": 0.3039072230003512,
+    "write.encode_s": 8.06086348700046,
+    "write.runs": [
+     {
+      "write_s": 8.251952157999767,
+      "parse_s": 0.2987833999995928,
+      "encode_s": 7.953168758000174
+     },
+     {
+      "write_s": 8.38553108800079,
+      "parse_s": 0.32466760100032843,
+      "encode_s": 8.06086348700046
+     },
+     {
+      "write_s": 8.418521573999897,
+      "parse_s": 0.3039072230003512,
+      "encode_s": 8.114614350999545
+     }
+    ],
+    "read.read_s": 0.05145659499976318,
+    "read.runs": [
+     {
+      "read_s": 0.0556575939999675,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.05145659499976318,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.051072124999336665,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.05560868400061736,
+    "day.runs": [
+     {
+      "day_s": 0.0553920520005704,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.058309431000452605,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.05560868400061736,
+      "skip": {
+       "units": "row groups",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "row groups",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "feather-default": {
+    "bytes": 7668562,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.41519077999964793,
+    "write.parse_s": 0.3119292379997205,
+    "write.encode_s": 0.10413653300020087,
+    "write.runs": [
+     {
+      "write_s": 0.40957035700012057,
+      "parse_s": 0.3054338239999197,
+      "encode_s": 0.10413653300020087
+     },
+     {
+      "write_s": 0.4255388800002038,
+      "parse_s": 0.32130350900024496,
+      "encode_s": 0.10423537099995883
+     },
+     {
+      "write_s": 0.41519077999964793,
+      "parse_s": 0.3119292379997205,
+      "encode_s": 0.10326154199992743
+     }
+    ],
+    "read.read_s": 0.04440841800078488,
+    "read.runs": [
+     {
+      "read_s": 0.05552669699955004,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.04147701300007611,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.04440841800078488,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.04918974199972581,
+    "day.runs": [
+     {
+      "day_s": 0.04918974199972581,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.0487574400003723,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.05028962899996259,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "feather-tuned": {
+    "bytes": 6608626,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 11.843290802999945,
+    "write.parse_s": 0.3230924879999293,
+    "write.encode_s": 11.520198315000016,
+    "write.runs": [
+     {
+      "write_s": 11.554060747000221,
+      "parse_s": 0.34606737500052986,
+      "encode_s": 11.207993371999692
+     },
+     {
+      "write_s": 11.843290802999945,
+      "parse_s": 0.3230924879999293,
+      "encode_s": 11.520198315000016
+     },
+     {
+      "write_s": 12.45938799600026,
+      "parse_s": 0.302464716999566,
+      "encode_s": 12.156923279000694
+     }
+    ],
+    "read.read_s": 0.035061879000750196,
+    "read.runs": [
+     {
+      "read_s": 0.035061879000750196,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.04346827300014411,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.03470713900060218,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.04281556499972794,
+    "day.runs": [
+     {
+      "day_s": 0.04399542200008,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.04281556499972794,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.041323229000227,
+      "skip": {
+       "units": "whole file",
+       "read": 1,
+       "total": 1
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "whole file",
+     "read": 1,
+     "total": 1
+    }
+   },
+   "duckdb": {
+    "bytes": 9973760,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.5641069650000645,
+    "write.runs": [
+     {
+      "write_s": 1.3458101430005627
+     },
+     {
+      "write_s": 0.5641069650000645
+     },
+     {
+      "write_s": 0.5281010369999422
+     }
+    ],
+    "read.read_s": 0.1559730690005381,
+    "read.runs": [
+     {
+      "read_s": 0.15925130599953263,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.1559730690005381,
+      "rows": 2150379
+     },
+     {
+      "read_s": 0.11250316000041494,
+      "rows": 2150379
+     }
+    ],
+    "day.day_s": 0.06931750800049485,
+    "day.runs": [
+     {
+      "day_s": 0.06080257200028427,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 1,
+       "total": 18
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.06931750800049485,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 1,
+       "total": 18
+      },
+      "rows": 97535
+     },
+     {
+      "day_s": 0.07652188999963982,
+      "skip": {
+       "units": "row groups (122,880 rows)",
+       "read": 1,
+       "total": 18
+      },
+      "rows": 97535
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "row groups (122,880 rows)",
+     "read": 1,
+     "total": 18
+    }
+   },
+   "clickhouse-default": {
+    "bytes": 18598974,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 0.44699999999999995,
+    "write.runs": [
+     {
+      "write_s": 0.552
+     },
+     {
+      "write_s": 0.44699999999999995
+     },
+     {
+      "write_s": 0.42500000000000004
+     }
+    ],
+    "read.read_s": 0.036,
+    "read.runs": [
+     {
+      "read_s": 0.041
+     },
+     {
+      "read_s": 0.036
+     },
+     {
+      "read_s": 0.036
+     }
+    ],
+    "day.day_s": 0.013,
+    "day.runs": [
+     {
+      "rows": 97535,
+      "day_s": 0.015,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 13,
+       "total": 263
+      }
+     },
+     {
+      "rows": 97535,
+      "day_s": 0.013,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 13,
+       "total": 263
+      }
+     },
+     {
+      "rows": 97535,
+      "day_s": 0.013,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 13,
+       "total": 263
+      }
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": null,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "granules (8,192 rows)",
+     "read": 13,
+     "total": 263
+    }
+   },
+   "clickhouse-tuned": {
+    "bytes": 4975719,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 22.413,
+    "write.runs": [
+     {
+      "write_s": 22.413
+     },
+     {
+      "write_s": 23.283
+     },
+     {
+      "write_s": 22.103
+     }
+    ],
+    "read.read_s": 0.028,
+    "read.runs": [
+     {
+      "read_s": 0.029
+     },
+     {
+      "read_s": 0.028
+     },
+     {
+      "read_s": 0.028
+     }
+    ],
+    "day.day_s": 0.011,
+    "day.runs": [
+     {
+      "rows": 97535,
+      "day_s": 0.011,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 13,
+       "total": 263
+      }
+     },
+     {
+      "rows": 97535,
+      "day_s": 0.011,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 13,
+       "total": 263
+      }
+     },
+     {
+      "rows": 97535,
+      "day_s": 0.011,
+      "skip": {
+       "units": "granules (8,192 rows)",
+       "read": 13,
+       "total": 263
+      }
+     }
+    ],
+    "tocsv.runs": [],
+    "read.rows": null,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "granules (8,192 rows)",
+     "read": 13,
+     "total": 263
+    }
+   },
+   "colpack": {
+    "bytes": 4061546,
+    "threads": "1 CPU (taskset)",
+    "write.write_s": 6.828624411000419,
+    "write.runs": [
+     {
+      "write_s": 6.828624411000419
+     },
+     {
+      "write_s": 6.808631644000343
+     },
+     {
+      "write_s": 7.1283722220005075
+     }
+    ],
+    "read.read_s": 0.1734731,
+    "read.wall_s": 0.18127697099953366,
+    "read.runs": [
+     {
+      "rows": 2150379,
+      "wall_s": 0.18398621500000445,
+      "read_s": 0.1760616
+     },
+     {
+      "rows": 2150379,
+      "wall_s": 0.17629457200018805,
+      "read_s": 0.1694037
+     },
+     {
+      "rows": 2150379,
+      "wall_s": 0.18127697099953366,
+      "read_s": 0.1734731
+     }
+    ],
+    "day.day_s": 0.026333,
+    "day.wall_s": 0.02984351799932483,
+    "day.cat_s": 0.049959427999965556,
+    "day.runs": [
+     {
+      "rows": 97535,
+      "wall_s": 0.02984351799932483,
+      "cat_s": 0.049959427999965556,
+      "day_s": 0.026333,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 33
+      }
+     },
+     {
+      "rows": 97535,
+      "wall_s": 0.030214827000236255,
+      "cat_s": 0.04012038600012602,
+      "day_s": 0.0268375,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 33
+      }
+     },
+     {
+      "rows": 97535,
+      "wall_s": 0.02895129399985308,
+      "cat_s": 0.05024219599999924,
+      "day_s": 0.0258537,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 33
+      }
+     }
+    ],
+    "tocsv.tocsv_s": 0.5479521449997264,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.495439160999922
+     },
+     {
+      "tocsv_s": 0.5479521449997264
+     },
+     {
+      "tocsv_s": 0.5549328030001561
+     }
+    ],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "batches (65,536 rows)",
+     "read": 3,
+     "total": 33
+    }
+   },
+   "colpack-mt": {
+    "bytes": 4061546,
+    "threads": "all (24)",
+    "write.write_s": 2.4556241609998324,
+    "write.runs": [
+     {
+      "write_s": 2.6896935179993307
+     },
+     {
+      "write_s": 2.4556241609998324
+     },
+     {
+      "write_s": 2.1230258630002936
+     }
+    ],
+    "read.read_s": 0.1355832,
+    "read.wall_s": 0.14379450199976418,
+    "read.runs": [
+     {
+      "rows": 2150379,
+      "wall_s": 0.13319883500025753,
+      "read_s": 0.1252095
+     },
+     {
+      "rows": 2150379,
+      "wall_s": 0.14946810899982665,
+      "read_s": 0.1410482
+     },
+     {
+      "rows": 2150379,
+      "wall_s": 0.14379450199976418,
+      "read_s": 0.1355832
+     }
+    ],
+    "day.day_s": 0.0170788,
+    "day.wall_s": 0.020506714000475768,
+    "day.cat_s": 0.017779556000277807,
+    "day.runs": [
+     {
+      "rows": 97535,
+      "wall_s": 0.02234678900003928,
+      "cat_s": 0.017779556000277807,
+      "day_s": 0.0188277,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 33
+      }
+     },
+     {
+      "rows": 97535,
+      "wall_s": 0.020506714000475768,
+      "cat_s": 0.018773853999846324,
+      "day_s": 0.0170788,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 33
+      }
+     },
+     {
+      "rows": 97535,
+      "wall_s": 0.02025915400008671,
+      "cat_s": 0.016959930000666645,
+      "day_s": 0.0168696,
+      "skip": {
+       "units": "batches (65,536 rows)",
+       "read": 3,
+       "total": 33
+      }
+     }
+    ],
+    "tocsv.tocsv_s": 0.10851523600013024,
+    "tocsv.runs": [
+     {
+      "tocsv_s": 0.10014456899989455
+     },
+     {
+      "tocsv_s": 0.10851523600013024
+     },
+     {
+      "tocsv_s": 0.11196818400003394
+     }
+    ],
+    "read.rows": 2150379,
+    "day.rows": 97535,
+    "day.skip": {
+     "units": "batches (65,536 rows)",
+     "read": 3,
+     "total": 33
+    }
+   }
+  },
+  "rows": 2150379,
+  "csv_bytes": 117586650
+ }
+}

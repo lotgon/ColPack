@@ -1,0 +1,134 @@
+{
+ "month": "2024-02",
+ "formats": {
+  "csv-gzip9": {
+   "bytes": 23141527,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 18.622
+  },
+  "csv-xz9": {
+   "bytes": 15664576,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 72.178
+  },
+  "csv-zstd19": {
+   "bytes": 17777191,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 73.188
+  },
+  "parquet-default": {
+   "bytes": 16140742,
+   "row_groups": 4,
+   "values_equal": true,
+   "seconds": 0.578
+  },
+  "feather-default": {
+   "bytes": 15727978,
+   "values_equal": true,
+   "seconds": 0.453
+  },
+  "duckdb": {
+   "bytes": 35401728,
+   "compression": [
+    [
+     "ask_price",
+     "ALP",
+     32
+    ],
+    [
+     "ask_volume",
+     "ALP",
+     29
+    ],
+    [
+     "ask_volume",
+     "RLE",
+     19
+    ],
+    [
+     "bid_price",
+     "ALP",
+     32
+    ],
+    [
+     "bid_volume",
+     "ALP",
+     59
+    ],
+    [
+     "bid_volume",
+     "RLE",
+     3
+    ],
+    [
+     "date_time",
+     "BitPacking",
+     32
+    ]
+   ],
+   "values_equal": true,
+   "seconds": 1.259
+  },
+  "clickhouse-default": {
+   "parts": 1,
+   "rows": 3860310,
+   "bytes": 15836891,
+   "data_compressed_bytes": 15820675,
+   "data_uncompressed_bytes": 154412400,
+   "default_codec": "ZSTD(3)",
+   "values_equal": true,
+   "row_order_kept": true,
+   "seconds": 2.121
+  },
+  "colpack": {
+   "bytes": 8333808,
+   "values_equal": true,
+   "byte_exact": true,
+   "batches": 59,
+   "seconds": 25.002
+  },
+  "parquet-tuned": {
+   "bytes": 10201410,
+   "row_groups": 1,
+   "values_equal": true,
+   "seconds": 30.783
+  },
+  "feather-tuned": {
+   "bytes": 12686458,
+   "values_equal": true,
+   "seconds": 38.776
+  },
+  "clickhouse-tuned": {
+   "parts": 1,
+   "rows": 3860310,
+   "bytes": 10426786,
+   "data_compressed_bytes": 10410717,
+   "data_uncompressed_bytes": 154412400,
+   "default_codec": "ZSTD(3)",
+   "values_equal": true,
+   "row_order_kept": true,
+   "seconds": 50.759
+  },
+  "csv-zstd22": {
+   "bytes": 17783681,
+   "byte_exact": true,
+   "values_equal": true,
+   "seconds": 169.306
+  }
+ },
+ "rows": 3860310,
+ "csv_bytes": 213104208,
+ "csv_zst_bytes_given": 17771247,
+ "nulls": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "time_sorted": true,
+ "time_duplicates": 33
+}
