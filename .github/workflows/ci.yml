@@ -1,0 +1,23 @@
+# Every push and pull request: the tests, and dotnet pack, whose package validation fails on a public API break
+# against the released baseline (PackageValidationBaselineVersion in src/ColPack/ColPack.csproj). Publishing is
+# release.yml's, from a tag.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test tests/ColPack.Tests -c Release
+      - run: dotnet pack src/ColPack -c Release -o out

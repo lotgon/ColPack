@@ -15,6 +15,13 @@
     <Description>Lossless column-oriented compression of numeric and string tables (time series, quotes, matrices): decimal-aware double coding, delta integers, dictionary and template strings, zstd, a seekable file container.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <IsAotCompatible Condition="'$(TargetFramework)' == 'net8.0'">true</IsAotCompatible>
+    <!-- dotnet pack compares the public API with this released version and fails on a removed or changed member:
+         a library built against an older ColPack (the HSM collector) must keep working with a newer one that NuGet
+         picks for the same app. Additions pass. An intended break goes into CompatibilitySuppressions.xml
+         (dotnet pack -p:ApiCompatGenerateSuppressionFile=true) with a new major version. After each release, move
+         the baseline to it. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <ItemGroup>
