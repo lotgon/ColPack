@@ -12,7 +12,7 @@ using Microsoft.Win32;
 namespace ColPack.Cli
 {
     // Windows Explorer integration, per user (HKCU\Software\Classes), no administrator rights:
-    //   .colpack files: Open as CSV (unpack into %TEMP% and open the CSV with its default program), Unpack to CSV;
+    //   .colpack files: Open as CSV (unpack into %TEMP% and open the CSV with its default program), Extract CSV;
     //   .csv and .csv.zst files: Pack to .colpack.
     // With colpack-shell.dll next to colpack.exe, a .colpack file also opens in Explorer as a folder holding its CSV,
     // as a .zip file does (native/shell): the DLL reads only the file's header and index, and the CSV's bytes come from
@@ -115,7 +115,7 @@ namespace ColPack.Cli
                         shell.SetValue("", "open");
                     SetVerb(cls, "open", "Open as CSV", $"{run} open \"%1\"");
                 }
-                SetVerb(cls, "unpack", "Unpack to CSV", $"{run} unpack \"%1\"");
+                SetVerb(cls, "unpack", "Extract CSV", $"{run} unpack \"%1\"");
             }
 
             Registry.CurrentUser.DeleteSubKeyTree($@"{ClassesRoot}\CLSID\{FolderClsid}", throwOnMissingSubKey: false);
@@ -154,7 +154,7 @@ namespace ColPack.Cli
 
             NotifyAssociationsChanged();
             Console.Out.WriteLine(folder
-                ? $"installed for this user: {ColPackFile.Extension} files open in Explorer as a folder holding their CSV, and have 'Open as CSV' and 'Unpack to CSV'; 'Pack to .colpack' on .csv and .csv.zst files. Commands run {exe}"
+                ? $"installed for this user: {ColPackFile.Extension} files open in Explorer as a folder holding their CSV, and have 'Open as CSV' and 'Extract CSV'; 'Pack to .colpack' on .csv and .csv.zst files. Commands run {exe}"
                 : $"installed for this user: {ColPackFile.Extension} files open as CSV; 'Pack to .colpack' on .csv and .csv.zst files ({ShellDll} is not next to colpack.exe: no folder view). Commands run {exe}");
             Console.Out.WriteLine("Moved colpack.exe? Run 'colpack shell install' again from its new place. Remove with 'colpack shell uninstall'.");
             if (folder && File.Exists(opener))

@@ -85,7 +85,7 @@ the registration into its private registry, which Explorer never sees).
 With `colpack-shell.dll` and `colpack-open.exe` next to `colpack.exe`, a `.colpack` file opens in Explorer as a folder (like a `.zip`)
 holding one read-only item, the CSV it was packed from, with its real size and a "Rows and period" column. Copy or
 drag that CSV anywhere to unpack it; double-click it to open it in the program of `.csv` files. The file's context
-menu also has *Open as CSV* and *Unpack to CSV*, and `.csv` / `.csv.zst` files get *Pack to .colpack*. Without the
+menu also has *Open as CSV* and *Extract CSV*, and `.csv` / `.csv.zst` files get *Pack to .colpack*. Without the
 DLL, only these verbs are installed.
 
 Double-click runs `colpack-open.exe`, which shows the file as a folder in the Explorer tab it was clicked in (or in a
