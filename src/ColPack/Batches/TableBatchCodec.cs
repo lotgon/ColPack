@@ -82,7 +82,6 @@ namespace ColPack.Batches
         internal const byte EncodingString = 3;
 
         private const int ChecksumOffset = 44;
-        private const uint ZstdFrameMagic = 0xFD2FB528;
 
 
         /// <summary>The largest number of rows a batch of <paramref name="formatVersion"/> holds.</summary>
@@ -800,39 +799,26 @@ namespace ColPack.Batches
 
         // One zstd frame (not a skippable one) that declares exactly the payload length and spans every stored byte;
         // checked before anything is allocated for the decompression.
-        private static unsafe void ValidateZstdFrame(ReadOnlySpan<byte> stored, int payloadLength)
+        private static void ValidateZstdFrame(ReadOnlySpan<byte> stored, int payloadLength)
         {
-            if (stored.Length < 4 || BinaryPrimitives.ReadUInt32LittleEndian(stored) != ZstdFrameMagic)
+            var frame = ZstdFrame.Inspect(stored);
+
+            if (!frame.IsFrame)
                 throw Error(TableBatchFormatError.CorruptFrame, "the stored payload does not start with a zstd frame");
-
-            fixed (byte* source = stored)
-            {
-                ulong contentSize = ZstdSharp.Unsafe.Methods.ZSTD_getFrameContentSize(source, (nuint)stored.Length);
-                if (contentSize != (ulong)payloadLength)
-                    throw Error(TableBatchFormatError.CorruptFrame, $"the zstd frame does not declare a content size of {payloadLength} bytes");
-
-                nuint frameSize = ZstdSharp.Unsafe.Methods.ZSTD_findFrameCompressedSize(source, (nuint)stored.Length);
-                if (ZstdSharp.Unsafe.Methods.ZSTD_isError(frameSize) || frameSize != (nuint)stored.Length)
-                    throw Error(TableBatchFormatError.CorruptFrame, "the stored payload is not exactly one zstd frame");
-            }
+            if (!frame.DeclaresContentSize || frame.ContentSize != (ulong)payloadLength)
+                throw Error(TableBatchFormatError.CorruptFrame, $"the zstd frame does not declare a content size of {payloadLength} bytes");
+            if (!frame.IsExactlyOneFrame)
+                throw Error(TableBatchFormatError.CorruptFrame, "the stored payload is not exactly one zstd frame");
         }
 
         private static ReadOnlySpan<byte> Decompress(ReadOnlySpan<byte> stored, Span<byte> destination)
         {
-            int written;
+            var result = ZstdFrame.Decompress(stored, destination);
 
-            try
-            {
-                using var decompressor = new Decompressor();
-                written = decompressor.Unwrap(stored, destination);
-            }
-            catch (ZstdException ex)
-            {
-                throw Error(TableBatchFormatError.CorruptFrame, "the zstd payload does not decompress: " + ex.Message, ex);
-            }
-
-            if (written != destination.Length)
-                throw Error(TableBatchFormatError.LengthMismatch, $"the zstd payload decompressed to {written} bytes, the header declares {destination.Length}");
+            if (result.Error is not null)
+                throw Error(TableBatchFormatError.CorruptFrame, "the zstd payload does not decompress: " + result.Error.Message, result.Error);
+            if (result.Status != ZstdDecompressStatus.DestinationFilled)
+                throw Error(TableBatchFormatError.LengthMismatch, $"the zstd payload decompressed to {result.Written} bytes, the header declares {destination.Length}");
 
             return destination;
         }

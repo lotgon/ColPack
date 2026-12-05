@@ -30,8 +30,6 @@ namespace ColPack.Batches
 
         internal const byte EncodingScaled = 4;
 
-        private const uint ZstdFrameMagic = 0xFD2FB528;
-
 
         /// <summary>The largest content of one column section of <paramref name="rows"/> rows.</summary>
         public static long MaxContentLength(TableColumnType type, int rows) =>
@@ -346,18 +344,11 @@ namespace ColPack.Batches
                         {
                             int length = FrameContentLength(body, maxContent, column);
                             rented = ArrayPool<byte>.Shared.Rent(length);
-                            int written;
-                            try
-                            {
-                                using var decompressor = new Decompressor();
-                                written = decompressor.Unwrap(body, rented.AsSpan(0, length));
-                            }
-                            catch (ZstdException ex)
-                            {
-                                throw Error(TableBatchFormatError.CorruptFrame, $"column {column}: the zstd frame does not decompress: {ex.Message}", ex);
-                            }
-                            if (written != length)
-                                throw Error(TableBatchFormatError.LengthMismatch, $"column {column}: the zstd frame decompressed to {written} bytes, it declares {length}");
+                            var result = ZstdFrame.Decompress(body, rented.AsSpan(0, length));
+                            if (result.Error is not null)
+                                throw Error(TableBatchFormatError.CorruptFrame, $"column {column}: the zstd frame does not decompress: {result.Error.Message}", result.Error);
+                            if (result.Status != ZstdDecompressStatus.DestinationFilled)
+                                throw Error(TableBatchFormatError.LengthMismatch, $"column {column}: the zstd frame decompressed to {result.Written} bytes, it declares {length}");
                             content = rented.AsSpan(0, length);
                             break;
                         }
@@ -375,23 +366,18 @@ namespace ColPack.Batches
             }
         }
 
-        private static unsafe int FrameContentLength(ReadOnlySpan<byte> frame, long maxContent, int column)
+        private static int FrameContentLength(ReadOnlySpan<byte> section, long maxContent, int column)
         {
-            if (frame.Length < 4 || BinaryPrimitives.ReadUInt32LittleEndian(frame) != ZstdFrameMagic)
+            var frame = ZstdFrame.Inspect(section);
+
+            if (!frame.IsFrame)
                 throw Error(TableBatchFormatError.CorruptFrame, $"column {column}: the section does not hold a zstd frame");
+            if (!frame.DeclaresContentSize || frame.ContentSize == 0 || frame.ContentSize > (ulong)maxContent)
+                throw Error(TableBatchFormatError.CorruptFrame, $"column {column}: the zstd frame does not declare a content size within 1..{maxContent}");
+            if (!frame.IsExactlyOneFrame)
+                throw Error(TableBatchFormatError.CorruptFrame, $"column {column}: the section is not exactly one zstd frame");
 
-            fixed (byte* source = frame)
-            {
-                ulong contentSize = ZstdSharp.Unsafe.Methods.ZSTD_getFrameContentSize(source, (nuint)frame.Length);
-                if (contentSize == 0 || contentSize > (ulong)maxContent)
-                    throw Error(TableBatchFormatError.CorruptFrame, $"column {column}: the zstd frame does not declare a content size within 1..{maxContent}");
-
-                nuint frameSize = ZstdSharp.Unsafe.Methods.ZSTD_findFrameCompressedSize(source, (nuint)frame.Length);
-                if (ZstdSharp.Unsafe.Methods.ZSTD_isError(frameSize) || frameSize != (nuint)frame.Length)
-                    throw Error(TableBatchFormatError.CorruptFrame, $"column {column}: the section is not exactly one zstd frame");
-
-                return (int)contentSize;
-            }
+            return (int)frame.ContentSize;
         }
 
         private static TableBatchColumn ReadContent(ReadOnlySpan<byte> content, TableColumnType type, int rows, int column)
