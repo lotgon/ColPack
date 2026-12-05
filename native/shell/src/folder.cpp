@@ -88,6 +88,92 @@ const Column kColumns[] = {
     {&PKEY_Comment, L"Rows and period", LVCFMT_LEFT, 60, SHCOLSTATE_TYPE_STR | SHCOLSTATE_ONBYDEFAULT},
 };
 
+// What Copy (Ctrl+C) and a drag put on the clipboard: the shell's own data object (the item's ID list) plus the CSV as
+// a file descriptor and its contents, which a file system folder needs to take an item that is not a file (a paste
+// or drop of the ID list alone is refused there). Every request for the contents gets a stream of its own, so the
+// same clipboard pastes any number of times.
+class CsvDataObject final : public IDataObject {
+public:
+    CsvDataObject(IDataObject* inner, std::wstring exe, std::wstring file, std::wstring name, int64_t size, FILETIME modified)
+        : inner_(inner), exe_(std::move(exe)), file_(std::move(file)), name_(std::move(name)), size_(size), modified_(modified) {
+        inner_->AddRef();
+        ModuleAddRef();
+    }
+    ~CsvDataObject() {
+        inner_->Release();
+        ModuleRelease();
+    }
+
+    static CLIPFORMAT Contents() { return static_cast<CLIPFORMAT>(RegisterClipboardFormatW(CFSTR_FILECONTENTS)); }
+
+    IFACEMETHODIMP QueryInterface(REFIID riid, void** ppv) override {
+        static const QITAB table[] = {QITABENT(CsvDataObject, IDataObject), {}};
+        return QISearch(this, table, riid, ppv);
+    }
+    IFACEMETHODIMP_(ULONG) AddRef() override { return InterlockedIncrement(&refs_); }
+    IFACEMETHODIMP_(ULONG) Release() override {
+        ULONG refs = InterlockedDecrement(&refs_);
+        if (!refs) delete this;
+        return refs;
+    }
+
+    IFACEMETHODIMP GetData(FORMATETC* format, STGMEDIUM* medium) override {
+        try {
+            if (!format || !medium) return E_POINTER;
+            if (format->cfFormat == Contents()) {
+                if (!(format->tymed & TYMED_ISTREAM)) return DV_E_TYMED;
+                if (format->lindex != 0 && format->lindex != -1) return DV_E_LINDEX;
+                IStream* stream = nullptr;
+                HRESULT hr = CreateUnpackStream(exe_, file_, name_, size_, modified_, IID_PPV_ARGS(&stream));
+                if (FAILED(hr)) return hr;
+                medium->tymed = TYMED_ISTREAM;
+                medium->pstm = stream;
+                medium->pUnkForRelease = nullptr;
+                return S_OK;
+            }
+            return inner_->GetData(format, medium);
+        } catch (...) {
+            return E_UNEXPECTED;
+        }
+    }
+    IFACEMETHODIMP GetDataHere(FORMATETC* format, STGMEDIUM* medium) override { return inner_->GetDataHere(format, medium); }
+    IFACEMETHODIMP QueryGetData(FORMATETC* format) override { return inner_->QueryGetData(format); }
+    IFACEMETHODIMP GetCanonicalFormatEtc(FORMATETC* in, FORMATETC* out) override { return inner_->GetCanonicalFormatEtc(in, out); }
+    IFACEMETHODIMP SetData(FORMATETC* format, STGMEDIUM* medium, BOOL release) override { return inner_->SetData(format, medium, release); }
+    IFACEMETHODIMP EnumFormatEtc(DWORD direction, IEnumFORMATETC** result) override { return inner_->EnumFormatEtc(direction, result); }
+    IFACEMETHODIMP DAdvise(FORMATETC* format, DWORD flags, IAdviseSink* sink, DWORD* connection) override {
+        return inner_->DAdvise(format, flags, sink, connection);
+    }
+    IFACEMETHODIMP DUnadvise(DWORD connection) override { return inner_->DUnadvise(connection); }
+    IFACEMETHODIMP EnumDAdvise(IEnumSTATDATA** result) override { return inner_->EnumDAdvise(result); }
+
+private:
+    LONG refs_ = 1;
+    IDataObject* inner_;
+    std::wstring exe_, file_, name_;
+    int64_t size_;
+    FILETIME modified_;
+};
+
+HRESULT SetGlobal(IDataObject* data, const wchar_t* format_name, const void* bytes, SIZE_T size) {
+    HGLOBAL global = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size);
+    if (!global) return E_OUTOFMEMORY;
+    void* target = GlobalLock(global);
+    if (!target) {
+        GlobalFree(global);
+        return E_OUTOFMEMORY;
+    }
+    memcpy(target, bytes, size);
+    GlobalUnlock(global);
+    FORMATETC format{static_cast<CLIPFORMAT>(RegisterClipboardFormatW(format_name)), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+    STGMEDIUM medium{};
+    medium.tymed = TYMED_HGLOBAL;
+    medium.hGlobal = global;
+    HRESULT hr = data->SetData(&format, &medium, TRUE);
+    if (FAILED(hr)) GlobalFree(global);
+    return hr;
+}
+
 class ItemEnum final : public IEnumIDList {
 public:
     explicit ItemEnum(std::wstring name) : name_(std::move(name)) { ModuleAddRef(); }
@@ -299,8 +385,7 @@ public:
             for (UINT i = 0; i < count; i++)
                 if (!IsOurItem(items[i])) return E_INVALIDARG;
 
-            if (riid == IID_IDataObject)
-                return SHCreateDataObject(pidl_, count, items, nullptr, riid, result);
+            if (riid == IID_IDataObject) return CreateDataObject(count, items, result);
 
             if (riid == IID_IContextMenu || riid == IID_IContextMenu2 || riid == IID_IContextMenu3) {
                 IContextMenu* menu = nullptr;
@@ -436,6 +521,52 @@ private:
 
     HRESULT OpenStream(REFIID riid, void** result) const {
         return CreateUnpackStream(ColpackExePath(), path_, item_name_, info_.csv_bytes, modified_, riid, result);
+    }
+
+    // The folder holds one item, so a selection is that item.
+    HRESULT CreateDataObject(UINT count, PCUITEMID_CHILD_ARRAY items, void** result) const {
+        IDataObject* inner = nullptr;
+        HRESULT hr = SHCreateDataObject(pidl_, count, items, nullptr, IID_PPV_ARGS(&inner));
+        if (FAILED(hr)) return hr;
+
+        FILEGROUPDESCRIPTORW group{};
+        group.cItems = 1;
+        FILEDESCRIPTORW& file = group.fgd[0];
+        file.dwFlags = static_cast<DWORD>(FD_ATTRIBUTES | FD_WRITESTIME | FD_PROGRESSUI | FD_UNICODE);
+        file.dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
+        file.ftLastWriteTime = modified_;
+        if (info_.csv_bytes >= 0) {
+            file.dwFlags |= FD_FILESIZE;
+            file.nFileSizeHigh = static_cast<DWORD>(static_cast<uint64_t>(info_.csv_bytes) >> 32);
+            file.nFileSizeLow = static_cast<DWORD>(static_cast<uint64_t>(info_.csv_bytes));
+        }
+        hr = StringCchCopyW(file.cFileName, ARRAYSIZE(file.cFileName), item_name_.c_str());
+        if (SUCCEEDED(hr)) hr = SetGlobal(inner, CFSTR_FILEDESCRIPTORW, &group, sizeof group);
+        // A read-only item: a paste copies it.
+        DWORD copy = DROPEFFECT_COPY;
+        if (SUCCEEDED(hr)) hr = SetGlobal(inner, CFSTR_PREFERREDDROPEFFECT, &copy, sizeof copy);
+        // The contents are listed here so that the format shows; CsvDataObject answers every request for them.
+        IStream* placeholder = nullptr;
+        if (SUCCEEDED(hr)) hr = OpenStream(IID_PPV_ARGS(&placeholder));
+        if (SUCCEEDED(hr)) {
+            FORMATETC format{CsvDataObject::Contents(), nullptr, DVASPECT_CONTENT, 0, TYMED_ISTREAM};
+            STGMEDIUM medium{};
+            medium.tymed = TYMED_ISTREAM;
+            medium.pstm = placeholder;
+            hr = inner->SetData(&format, &medium, TRUE);
+            if (FAILED(hr)) placeholder->Release();
+        }
+        if (FAILED(hr)) {
+            inner->Release();
+            return hr;
+        }
+
+        auto* data = new (std::nothrow) CsvDataObject(inner, ColpackExePath(), path_, item_name_, info_.csv_bytes, modified_);
+        inner->Release();
+        if (!data) return E_OUTOFMEMORY;
+        hr = data->QueryInterface(IID_IDataObject, result);
+        data->Release();
+        return hr;
     }
 
     std::wstring TypeText() const {

@@ -295,10 +295,36 @@ void FolderTests(GetClassObject get, const std::wstring& file, const std::vector
         CHECK(ReadAll(target_dir + L"\\" + expected_name) == csv);
     }
     if (source) source->Release();
+
+    // Copy, then Paste into a directory: Explorer drops the data object on the directory's drop target, which refuses
+    // an item that is not a file unless the data object carries its descriptor and contents. Pasted twice: every
+    // paste gets the whole CSV.
+    IDataObject* clipboard = nullptr;
+    CHECK(SUCCEEDED(f.folder->GetUIObjectOf(nullptr, 1, &first, IID_IDataObject, nullptr, reinterpret_cast<void**>(&clipboard))));
+    std::wstring paste_dir = work + L"\\paste";
+    CreateDirectoryW(paste_dir.c_str(), nullptr);
+    for (int paste = 0; paste < 2 && clipboard && target; paste++) {
+        DeleteFileW((paste_dir + L"\\" + expected_name).c_str());
+        IShellItem* directory = nullptr;
+        IDropTarget* drop = nullptr;
+        CHECK(SUCCEEDED(SHCreateItemFromParsingName(paste_dir.c_str(), nullptr, IID_PPV_ARGS(&directory))));
+        if (directory) CHECK(SUCCEEDED(directory->BindToHandler(nullptr, BHID_SFUIObject, IID_PPV_ARGS(&drop))));
+        if (drop) {
+            POINTL point{0, 0};
+            DWORD effect = DROPEFFECT_COPY;
+            CHECK(SUCCEEDED(drop->DragEnter(clipboard, MK_LBUTTON, point, &effect)) && effect == DROPEFFECT_COPY);
+            effect = DROPEFFECT_COPY;
+            CHECK(SUCCEEDED(drop->Drop(clipboard, 0, point, &effect)) && effect == DROPEFFECT_COPY);
+            drop->Release();
+            CHECK(ReadAll(paste_dir + L"\\" + expected_name) == csv);
+        }
+        if (directory) directory->Release();
+    }
+    if (clipboard) clipboard->Release();
     if (target) target->Release();
 
     FreeItems(items);
-    std::printf("folder: item, details, menu, view and stream right; the copy engine wrote %zu identical bytes\n", csv.size());
+    std::printf("folder: item, details, menu, view and stream right; the copy engine and two pastes wrote %zu identical bytes\n", csv.size());
 }
 
 void DamagedTests(GetClassObject get, const std::wstring& work, const std::vector<uint8_t>& small_file, size_t inside_batch) {
