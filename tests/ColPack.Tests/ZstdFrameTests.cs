@@ -169,6 +169,101 @@ namespace ColPack.Tests
         }
 
 
+        [Theory]
+        [InlineData(new byte[0], ZstdFrameHeaderStatus.Incomplete)]
+        [InlineData(new byte[] { 0x28, 0xB5, 0x2F }, ZstdFrameHeaderStatus.Incomplete)]                         // the first bytes of the magic
+        [InlineData(new byte[] { 0x28, 0xB5, 0x2F, 0xFD }, ZstdFrameHeaderStatus.Incomplete)]                   // the magic alone
+        [InlineData(new byte[] { 0x28, 0xB5, 0x2F, 0xFD, 0x80, 0x50, 0x00 }, ZstdFrameHeaderStatus.Incomplete)] // a 4-byte content size cut short
+        [InlineData(new byte[] { 0x50, 0x2A, 0x4D, 0x18, 0x00 }, ZstdFrameHeaderStatus.Incomplete)]             // a skippable frame header cut short
+        [InlineData(new byte[] { 0x01 }, ZstdFrameHeaderStatus.Invalid)]                                       // no magic begins so
+        [InlineData(new byte[] { 0x29, 0xB5, 0x2F, 0xFD, 0x20, 0x00 }, ZstdFrameHeaderStatus.Invalid)]           // one bit off the magic
+        [InlineData(new byte[] { 0x28, 0xB5, 0x2F, 0xFD, 0x28, 0x05 }, ZstdFrameHeaderStatus.Invalid)]           // the reserved bit set
+        [InlineData(new byte[] { 0x50, 0x2A, 0x4D, 0x18, 0x00, 0x00, 0x00, 0x00 }, ZstdFrameHeaderStatus.Skippable)]
+        [InlineData(new byte[] { 0x28, 0xB5, 0x2F, 0xFD, 0x20, 0x00, 0x01, 0x00, 0x00 }, ZstdFrameHeaderStatus.Complete)]
+        public void The_header_status_is_how_zstd_reads_the_frame_header(byte[] bytes, ZstdFrameHeaderStatus expected)
+        {
+            var info = ZstdFrame.Inspect(bytes);
+
+            Assert.Equal(expected, info.HeaderStatus);
+            if (expected != ZstdFrameHeaderStatus.Complete)
+            {
+                Assert.False(info.HeaderIsValid);
+                Assert.False(info.DeclaresContentSize);
+                Assert.Equal(0UL, info.WindowSize);
+                Assert.False(info.IsExactlyOneFrame);
+            }
+        }
+
+        [Fact]
+        public void The_default_info_is_an_invalid_header()
+        {
+            Assert.Equal(ZstdFrameHeaderStatus.Invalid, default(ZstdFrameInfo).HeaderStatus);
+        }
+
+        [Fact]
+        public void A_frame_reports_the_window_it_asks_for()
+        {
+            var info = ZstdFrame.Inspect(FrameWithWindow(windowLog: 20, Content));
+
+            Assert.Equal(ZstdFrameHeaderStatus.Complete, info.HeaderStatus);
+            Assert.True(info.IsFrame && info.HeaderIsValid && info.DeclaresContentSize && info.IsExactlyOneFrame);
+            Assert.Equal((ulong)Content.Length, info.ContentSize);
+            Assert.Equal(1UL << 20, info.WindowSize);
+
+            // a single-segment frame's window is its content size
+            Assert.Equal(5UL, ZstdFrame.Inspect(RawFrame(declaredSize: 5, payload: [1, 2, 3, 4, 5])).WindowSize);
+        }
+
+        [Fact]
+        public void A_declared_content_size_of_zstds_error_value_is_reported_but_the_header_is_not_valid()
+        {
+            // a frame header with an 8-byte content size of 2^64-2, the value ZSTD_getFrameContentSize reserves for an error
+            byte[] frame = [0x28, 0xB5, 0x2F, 0xFD, 0xC0, 0x50, 0xFE, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01, 0x00, 0x00];
+
+            var info = ZstdFrame.Inspect(frame);
+
+            Assert.Equal(ZstdFrameHeaderStatus.Complete, info.HeaderStatus);
+            Assert.True(info.IsFrame);
+            Assert.False(info.HeaderIsValid);
+            Assert.True(info.DeclaresContentSize);
+            Assert.Equal(ulong.MaxValue - 1, info.ContentSize);
+            Assert.Equal(1UL << 20, info.WindowSize);
+        }
+
+        [Fact]
+        public void A_frame_within_the_window_limit_decompresses()
+        {
+            var destination = new byte[Content.Length];
+            var result = ZstdFrame.Decompress(FrameWithWindow(windowLog: 14, Content), destination, maxWindowLog: 14);
+
+            Assert.Equal(ZstdDecompressStatus.DestinationFilled, result.Status);
+            Assert.Equal(Content, destination);
+
+            var compressed = ZstdFrame.Decompress(Compress(Content, contentSize: true), new byte[Content.Length], maxWindowLog: 14);
+            Assert.Equal(ZstdDecompressStatus.DestinationFilled, compressed.Status);
+        }
+
+        [Fact]
+        public void A_window_log_outside_zstds_bounds_is_corrupt()
+        {
+            var result = ZstdFrame.Decompress(Compress(Content, contentSize: true), new byte[Content.Length], maxWindowLog: 5);
+
+            Assert.Equal(ZstdDecompressStatus.Corrupt, result.Status);
+            Assert.Equal(0, result.Written);
+            Assert.Equal(ZstdSharp.Unsafe.ZSTD_ErrorCode.ZSTD_error_parameter_outOfBound, Assert.IsType<ZstdException>(result.Error).Code);
+        }
+
+        // The one-pass decoder writes into the destination and holds no window, so the limit refuses nothing:
+        // a format that bounds the window refuses it by ZstdFrameInfo.WindowSize before it decompresses.
+        [Fact]
+        public void A_window_limit_does_not_refuse_a_frame_that_asks_for_more_in_one_pass()
+        {
+            var result = ZstdFrame.Decompress(FrameWithWindow(windowLog: 20, Content), new byte[Content.Length], maxWindowLog: 14);
+
+            Assert.Equal(ZstdDecompressStatus.DestinationFilled, result.Status);
+        }
+
+
         private static void AssertNotExactlyOne(byte[] bytes)
         {
             var info = ZstdFrame.Inspect(bytes);
@@ -190,6 +285,15 @@ namespace ColPack.Tests
         {
             int blockHeader = 1 | (payload.Length << 3); // last block, type raw (0), its size
             return [0x28, 0xB5, 0x2F, 0xFD, 0x20, declaredSize, (byte)blockHeader, (byte)(blockHeader >> 8), (byte)(blockHeader >> 16), .. payload];
+        }
+
+        // A frame with a window descriptor (no single segment), a 4-byte content size and one raw block of the content.
+        private static byte[] FrameWithWindow(int windowLog, byte[] content)
+        {
+            int blockHeader = 1 | (content.Length << 3); // last block, type raw (0), its size
+            return [0x28, 0xB5, 0x2F, 0xFD, 0x80, (byte)((windowLog - 10) << 3),
+                (byte)content.Length, (byte)(content.Length >> 8), (byte)(content.Length >> 16), (byte)(content.Length >> 24),
+                (byte)blockHeader, (byte)(blockHeader >> 8), (byte)(blockHeader >> 16), .. content];
         }
 
         private static byte[] MakeContent(int length)
