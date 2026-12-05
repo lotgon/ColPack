@@ -9,7 +9,7 @@ namespace ColPack.Format
     /// their first difference or their second difference, chosen per column as the smallest; all arithmetic
     /// wraps modulo 2^64, so every long round-trips.
     /// </summary>
-    internal static class IntColumn
+    public static class IntColumn
     {
         internal const byte ModeConstant = 0;
         internal const byte ModeVarint = 1;

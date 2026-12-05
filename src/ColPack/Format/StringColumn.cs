@@ -11,7 +11,7 @@ namespace ColPack.Format
     /// An entry is a varint (0 = null, otherwise UTF-8 byte length + 1) followed by the UTF-8 bytes, so null
     /// and the empty string stay distinct.
     /// </summary>
-    internal static class StringColumn
+    public static class StringColumn
     {
         internal const byte ModeConstant = 0;
         internal const byte ModeDictionary = 1;
@@ -227,7 +227,7 @@ namespace ColPack.Format
     /// Which rows of a nullable column hold a value. Mode 0 = all rows, mode 1 = no row, mode 2 = a bitmap of
     /// ceil(n / 8) bytes, row i in bit (i mod 8) of byte (i / 8), least significant bit first, unused bits zero.
     /// </summary>
-    internal static class Presence
+    public static class Presence
     {
         internal const byte ModeAll = 0;
         internal const byte ModeNone = 1;

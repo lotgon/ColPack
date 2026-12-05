@@ -10,7 +10,7 @@ namespace ColPack.Format
     /// 1 = byte-aligned XOR with the previous value, 2 = decimal-scaled integers, 3 = Gorilla XOR bit stream.
     /// The encoder writes the smallest mode that applies (ties go to the lower mode number).
     /// </summary>
-    internal static class DoubleColumn
+    public static class DoubleColumn
     {
         internal const byte ModeConstant = 0;
         internal const byte ModeXorBytes = 1;

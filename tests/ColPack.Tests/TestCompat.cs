@@ -6,6 +6,8 @@ namespace ColPack.Tests
     {
         public static IOrderedEnumerable<T> Order<T>(this IEnumerable<T> source) => source.OrderBy(x => x);
 
+        public static long NextInt64(this Random random) => random.NextInt64(0, long.MaxValue);
+
         public static long NextInt64(this Random random, long minValue, long maxValue)
         {
             var bytes = new byte[8];

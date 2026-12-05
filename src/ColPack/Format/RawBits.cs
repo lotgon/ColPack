@@ -4,11 +4,12 @@ using System.Runtime.CompilerServices;
 namespace ColPack.Format
 {
     /// <summary>
-    /// Raw views of the persisted primitives. MemoryPack writes a <see cref="DateTime"/> as its 64-bit internal
-    /// value (62 bits of ticks, 2 bits of kind, where 3 is a local time in an ambiguous daylight-saving hour)
-    /// and a bool as one byte; the codec keeps exactly those bits.
+    /// Raw views of primitives, for codecs that must keep their exact bits: a <see cref="DateTime"/> as its 64-bit
+    /// internal value (62 bits of ticks, 2 bits of kind, where 3 is a local time in an ambiguous daylight-saving
+    /// hour, as serializers such as MemoryPack write it), a bool and a nullable's flag as one byte, a double as its
+    /// IEEE 754 bits.
     /// </summary>
-    internal static class RawBits
+    public static class RawBits
     {
         private const ulong TicksMask = 0x3FFF_FFFF_FFFF_FFFFUL;
         private const int KindShift = 62;

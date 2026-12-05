@@ -7,7 +7,7 @@ namespace ColPack.Format
     /// Growable little-endian byte buffer used on the encode path. It never grows past its maximum length:
     /// a write beyond it throws <see cref="PayloadTooLargeException"/>, which the encoder turns into a refusal.
     /// </summary>
-    internal sealed class ByteSink
+    public sealed class ByteSink
     {
         private readonly int _maxLength;
         private byte[] _buffer;
@@ -81,8 +81,8 @@ namespace ColPack.Format
     }
 
 
-    /// <summary>The encoded payload would pass its maximum length; <see cref="ChunkCodec"/> refuses the input.</summary>
-    internal sealed class PayloadTooLargeException(long needed, int maxLength)
+    /// <summary>A write would take a <see cref="ByteSink"/> past its maximum length; an encoder refuses the input.</summary>
+    public sealed class PayloadTooLargeException(long needed, int maxLength)
         : Exception($"the payload needs {needed} bytes, above {maxLength}")
     {
     }
@@ -92,7 +92,7 @@ namespace ColPack.Format
     /// Bounds-checked reader over untrusted bytes. Every read past the end, and every malformed varint,
     /// throws <see cref="ChunkFormatException"/>.
     /// </summary>
-    internal ref struct ByteReader
+    public ref struct ByteReader
     {
         private readonly ReadOnlySpan<byte> _data;
         private int _position;
@@ -174,7 +174,8 @@ namespace ColPack.Format
     }
 
 
-    internal static class Corrupt
+    /// <summary>Builds the <see cref="ChunkFormatException"/> of a payload that is malformed (<see cref="ChunkFormatError.Corrupt"/>).</summary>
+    public static class Corrupt
     {
         public static ChunkFormatException Error(string message) => new(ChunkFormatError.Corrupt, message);
     }

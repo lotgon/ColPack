@@ -5,13 +5,15 @@ namespace ColPack.Format
 {
     /// <summary>
     /// CRC-32C (Castagnoli, reflected polynomial 0x82F63B78) without the final inversion: the caller starts from
-    /// <see cref="uint.MaxValue"/> and inverts the result, as sealed chunks and batches do. Hardware instructions on
-    /// .NET 8, a slicing-by-8 table elsewhere; both give the same value (tested).
+    /// <see cref="uint.MaxValue"/> and inverts the result (<c>~Crc32C.Update(uint.MaxValue, data)</c>), and can chain
+    /// calls over several spans. Hardware instructions on .NET 8, a slicing-by-8 table elsewhere; both give the same
+    /// value (tested).
     /// </summary>
-    internal static class Crc32C
+    public static class Crc32C
     {
         internal const uint Polynomial = 0x82F63B78;
 
+        /// <summary>Continues the running CRC <paramref name="crc"/> over <paramref name="data"/>; no inversion either side.</summary>
         public static uint Update(uint crc, ReadOnlySpan<byte> data)
         {
 #if NET8_0_OR_GREATER
