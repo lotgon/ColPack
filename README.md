@@ -79,11 +79,18 @@ colpack shell install      # this user only, no administrator rights
 colpack shell uninstall
 ```
 
-With `colpack-shell.dll` next to `colpack.exe`, a `.colpack` file opens in Explorer as a folder (like a `.zip`)
+Run it from a PowerShell or Command Prompt of your own, not from inside a packaged app (an MSIX app's terminal writes
+the registration into its private registry, which Explorer never sees).
+
+With `colpack-shell.dll` and `colpack-open.exe` next to `colpack.exe`, a `.colpack` file opens in Explorer as a folder (like a `.zip`)
 holding one read-only item, the CSV it was packed from, with its real size and a "Rows and period" column. Copy or
 drag that CSV anywhere to unpack it; double-click it to open it in the program of `.csv` files. The file's context
 menu also has *Open as CSV* and *Unpack to CSV*, and `.csv` / `.csv.zst` files get *Pack to .colpack*. Without the
 DLL, only these verbs are installed.
+
+Double-click runs `colpack-open.exe`, which shows the file as a folder in the Explorer tab it was clicked in (or in a
+new window). Windows 11 may ask once which program opens `.colpack` files: pick *ColPack* and *Always*. Windows does
+not let a program make that choice for the user.
 
 The DLL (C++, `native/shell`) runs inside Explorer, so it does little: it reads only a file's header, footer and
 index, checking every length and CRC, and never decodes a batch. The CSV's bytes come from `colpack unpack` in a

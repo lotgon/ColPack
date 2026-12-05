@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(colpack_shell CXX)
+project(colpack_shell CXX RC)
 
 # The Explorer extension: Windows x64 only, the static CRT (nothing to install next to it).
 if(NOT WIN32)
@@ -20,6 +20,12 @@ add_library(colpack_shell SHARED src/dll.cpp src/folder.cpp src/stream.cpp src/c
 target_link_libraries(colpack_shell PRIVATE colpack_info shlwapi propsys shell32 ole32 oleaut32 uuid)
 set_target_properties(colpack_shell PROPERTIES OUTPUT_NAME colpack-shell)
 target_link_options(colpack_shell PRIVATE /guard:cf /DYNAMICBASE /NXCOMPAT)
+
+# The program .colpack files open with: it opens the file in Explorer as a folder (src/open.cpp).
+add_executable(colpack_open WIN32 src/open.cpp src/open.rc)
+target_link_libraries(colpack_open PRIVATE shell32 ole32 oleaut32 propsys user32 uuid)
+set_target_properties(colpack_open PROPERTIES OUTPUT_NAME colpack-open)
+target_link_options(colpack_open PRIVATE /guard:cf /DYNAMICBASE /NXCOMPAT)
 
 add_executable(colpack_shell_tests tests/tests.cpp)
 target_link_libraries(colpack_shell_tests PRIVATE colpack_info shlwapi propsys shell32 ole32 oleaut32 uuid)

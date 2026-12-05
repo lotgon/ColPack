@@ -16,7 +16,8 @@ namespace ColPack.Cli
     //   .csv and .csv.zst files: Pack to .colpack.
     // With colpack-shell.dll next to colpack.exe, a .colpack file also opens in Explorer as a folder holding its CSV,
     // as a .zip file does (native/shell): the DLL reads only the file's header and index, and the CSV's bytes come from
-    // "colpack unpack" in a process of its own.
+    // "colpack unpack" in a process of its own. Double-click runs colpack-open.exe (next to them), which opens the file
+    // in Explorer as a folder; Windows asks once which program opens .colpack files, and "ColPack" is the one.
     // The verbs run "colpack shell <verb> <file>": its console shows the work and stays open on an error.
     internal static partial class Program
     {
@@ -25,6 +26,8 @@ namespace ColPack.Cli
         private const string ClassesRoot = @"Software\Classes";
         private const string FolderClsid = "{A6EEECB5-20AA-44D7-8EF5-8B22F3966D11}";
         private const string ShellDll = "colpack-shell.dll";
+        // The program .colpack files open with: it opens the file in Explorer as a folder (native/shell/src/open.cpp).
+        private const string ShellOpener = "colpack-open.exe";
         // Explorer's own handler that opens a folder-like file in its window (what .zip files use).
         private const string ExplorerDelegateExecute = "{11dbb47c-a525-400b-9e80-a54615a090c0}";
 
@@ -71,6 +74,7 @@ namespace ColPack.Cli
 
             string dll = Path.Combine(Path.GetDirectoryName(exe)!, ShellDll);
             bool folder = File.Exists(dll);
+            string opener = Path.Combine(Path.GetDirectoryName(exe)!, ShellOpener);
 
             // Rebuilt whole: an install with the DLL and one without leave different verbs.
             Registry.CurrentUser.DeleteSubKeyTree($@"{ClassesRoot}\{ProgId}", throwOnMissingSubKey: false);
@@ -90,8 +94,18 @@ namespace ColPack.Cli
                     {
                         open.SetValue("MultiSelectModel", "Document");
                         using var command = open.CreateSubKey("command");
-                        command.SetValue("", @"%SystemRoot%\Explorer.exe /idlist,%I,%L", RegistryValueKind.ExpandString);
-                        command.SetValue("DelegateExecute", ExplorerDelegateExecute);
+                        if (File.Exists(opener))
+                        {
+                            // A program of its own: Windows 11 offers a new extension's files to programs ("Select an
+                            // app"), and Explorer's own handler below is never among them.
+                            open.SetValue("FriendlyAppName", "ColPack");
+                            command.SetValue("", $"\"{opener}\" \"%1\"");
+                        }
+                        else
+                        {
+                            command.SetValue("", @"%SystemRoot%\Explorer.exe /idlist,%I,%L", RegistryValueKind.ExpandString);
+                            command.SetValue("DelegateExecute", ExplorerDelegateExecute);
+                        }
                     }
                     SetVerb(cls, "opencsv", "Open as CSV", $"{run} open \"%1\"");
                 }
@@ -143,6 +157,8 @@ namespace ColPack.Cli
                 ? $"installed for this user: {ColPackFile.Extension} files open in Explorer as a folder holding their CSV, and have 'Open as CSV' and 'Unpack to CSV'; 'Pack to .colpack' on .csv and .csv.zst files. Commands run {exe}"
                 : $"installed for this user: {ColPackFile.Extension} files open as CSV; 'Pack to .colpack' on .csv and .csv.zst files ({ShellDll} is not next to colpack.exe: no folder view). Commands run {exe}");
             Console.Out.WriteLine("Moved colpack.exe? Run 'colpack shell install' again from its new place. Remove with 'colpack shell uninstall'.");
+            if (folder && File.Exists(opener))
+                Console.Out.WriteLine($"The first double-click on a {ColPackFile.Extension} file asks which program opens it: pick ColPack and Always.");
             if (folder)
                 Console.Out.WriteLine($"Explorer keeps {ShellDll} loaded once it has opened a {ColPackFile.Extension} file: to replace the DLL, sign out (or restart Explorer) first.");
             return ExitOk;
