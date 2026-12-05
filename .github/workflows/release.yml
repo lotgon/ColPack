@@ -1,0 +1,157 @@
+# Release: a tag vX.Y.Z (equal to <Version> in src/ColPack/ColPack.csproj) tests, builds and publishes
+#   - the ColPack package to nuget.org, through Trusted Publishing (no API key: the nuget.org policy of user
+#     lotgon allows this workflow file of lotgon/ColPack to push the package ColPack);
+#   - a GitHub release with colpack for Windows x64 (with the Explorer extension) and Linux x64.
+# Run it by hand (Actions -> release -> Run workflow) to build and test everything without publishing anything.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      # net8.0 everywhere, net472 too on Windows (tests/ColPack.Tests/ColPack.Tests.csproj).
+      - run: dotnet test tests/ColPack.Tests -c Release
+
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        shell: bash
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/ColPack/ColPack.csproj | head -1)
+          cli=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/ColPack.Cli/ColPack.Cli.csproj | head -1)
+          echo "package $version, tool $cli"
+          if [ -z "$version" ] || [ "$version" != "$cli" ]; then
+            echo "::error::the package and the tool must carry the same <Version>"; exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$version" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match <Version> $version"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: [test, version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet pack src/ColPack -c Release -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: out/*.nupkg
+          if-no-files-found: error
+
+  windows:
+    needs: [test, version]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: colpack.exe (NativeAOT)
+        run: dotnet publish src/ColPack.Cli -c Release -r win-x64 -o out/tool
+      - name: Explorer extension (colpack-shell.dll, colpack-open.exe)
+        run: |
+          cmake -S native/shell -B build/shell -A x64
+          cmake --build build/shell --config Release --target colpack_shell colpack_open
+      - name: Smoke test
+        shell: bash
+        run: |
+          printf 'time,bid,ask\n2026-01-02 00:00:00.000,1.0812,1.0814\n2026-01-02 00:00:01.250,1.0813,\n' > smoke.csv
+          out/tool/colpack.exe pack smoke.csv -o smoke.colpack
+          out/tool/colpack.exe unpack smoke.colpack -o back.csv
+          cmp smoke.csv back.csv
+      - name: Archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item out/tool/colpack.exe, build/shell/Release/colpack-shell.dll, build/shell/Release/colpack-open.exe, LICENSE, NOTICE dist/
+          Compress-Archive -Path dist/* -DestinationPath colpack-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x64
+          path: colpack-win-x64.zip
+          if-no-files-found: error
+
+  linux:
+    needs: [test, version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: NativeAOT prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: colpack (NativeAOT)
+        run: dotnet publish src/ColPack.Cli -c Release -r linux-x64 -o out/tool
+      - name: Smoke test
+        run: |
+          printf 'time,bid,ask\n2026-01-02 00:00:00.000,1.0812,1.0814\n2026-01-02 00:00:01.250,1.0813,\n' > smoke.csv
+          out/tool/colpack pack smoke.csv -o smoke.colpack
+          out/tool/colpack unpack smoke.colpack -o back.csv
+          cmp smoke.csv back.csv
+      - name: Archive
+        run: |
+          mkdir dist
+          cp out/tool/colpack LICENSE NOTICE dist/
+          tar -czf colpack-linux-x64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: colpack-linux-x64.tar.gz
+          if-no-files-found: error
+
+  publish:
+    # Only a tag publishes; both steps are irreversible (nuget.org keeps every version it accepted).
+    if: github.ref_type == 'tag'
+    needs: [version, package, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: NuGet login (trusted publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: lotgon
+      - name: Push to nuget.org
+        run: dotnet nuget push dist/*.nupkg --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "ColPack $VERSION" \
+            --notes "NuGet: https://www.nuget.org/packages/ColPack/$VERSION. colpack for Windows x64 (with the Explorer extension: run 'colpack shell install' from your own PowerShell) and Linux x64." \
+            dist/colpack-win-x64.zip dist/colpack-linux-x64.tar.gz
